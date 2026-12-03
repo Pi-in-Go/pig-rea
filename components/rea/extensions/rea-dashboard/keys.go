@@ -1,8 +1,9 @@
 package readashboard
 
 import (
-	"strconv"
 	"strings"
+
+	"github.com/MichaelKinsy/PiG/extensions/sdk/tui"
 )
 
 type keyKind int
@@ -30,22 +31,46 @@ type key struct {
 	r    rune
 }
 
-// parseKey decodes one terminal input chunk: legacy and application-cursor sequences and the Kitty keyboard
-// protocol. Modifiers other than Shift on Tab are ignored, and Kitty key releases are dropped.
+// parseKey decodes one terminal input chunk using sdk/tui's key matcher so Kitty CSI-u lock bits,
+// alternate-key forms, modifyOtherKeys, and legacy/application-cursor sequences are handled consistently.
+// Kitty key releases are dropped.
 func parseKey(data string) key {
-	switch data {
-	case "":
+	if data == "" || tui.IsKeyRelease(data) {
 		return key{}
-	case "\x1b":
-		return key{kind: keyEsc}
-	case "\r", "\n":
-		return key{kind: keyEnter}
-	case "\t":
-		return key{kind: keyTab}
-	case "\x03":
+	}
+	switch {
+	case tui.MatchesKey(data, tui.Key.Ctrl("c")):
 		return key{kind: keyCtrlC}
-	case "\x1b[Z":
+	case tui.MatchesKey(data, tui.Key.Escape):
+		return key{kind: keyEsc}
+	case tui.MatchesKey(data, tui.Key.Enter) || data == "\n":
+		return key{kind: keyEnter}
+	case tui.MatchesKey(data, tui.Key.Shift(tui.Key.Tab)):
 		return key{kind: keyShiftTab}
+	case tui.MatchesKey(data, tui.Key.Tab):
+		return key{kind: keyTab}
+	case tui.MatchesKey(data, tui.Key.Up):
+		return key{kind: keyUp}
+	case tui.MatchesKey(data, tui.Key.Down):
+		return key{kind: keyDown}
+	case tui.MatchesKey(data, tui.Key.Left):
+		return key{kind: keyLeft}
+	case tui.MatchesKey(data, tui.Key.Right):
+		return key{kind: keyRight}
+	case tui.MatchesKey(data, tui.Key.PageUp):
+		return key{kind: keyPageUp}
+	case tui.MatchesKey(data, tui.Key.PageDown):
+		return key{kind: keyPageDown}
+	case tui.MatchesKey(data, tui.Key.Home) || data == "\x1b[1~":
+		return key{kind: keyHome}
+	case tui.MatchesKey(data, tui.Key.End) || data == "\x1b[4~":
+		return key{kind: keyEnd}
+	}
+	if ch, ok := tui.DecodePrintableKey(data); ok {
+		runes := []rune(ch)
+		if len(runes) == 1 && runes[0] >= ' ' && runes[0] != 0x7f {
+			return key{kind: keyText, r: runes[0]}
+		}
 	}
 	if !strings.HasPrefix(data, "\x1b") {
 		runes := []rune(data)
@@ -54,63 +79,22 @@ func parseKey(data string) key {
 		}
 		return key{}
 	}
-	if len(data) < 3 || data[1] != '[' && data[1] != 'O' {
-		return key{}
-	}
-	final := data[len(data)-1]
-	params := data[2 : len(data)-1]
-	if strings.Contains(params, ":3") {
-		return key{}
-	}
-	switch final {
-	case 'A':
-		return key{kind: keyUp}
-	case 'B':
-		return key{kind: keyDown}
-	case 'C':
-		return key{kind: keyRight}
-	case 'D':
-		return key{kind: keyLeft}
-	case 'H':
-		return key{kind: keyHome}
-	case 'F':
-		return key{kind: keyEnd}
-	case 'Z':
-		return key{kind: keyShiftTab}
-	case '~':
-		code, _, _ := strings.Cut(params, ";")
-		switch code {
-		case "1", "7":
+	// Fallback for modified arrow/home/end CSI forms (e.g. Ctrl+Right "\x1b[1;5C")
+	// where modifiers other than Shift on Tab are ignored.
+	if len(data) >= 3 && (data[1] == '[' || data[1] == 'O') {
+		switch data[len(data)-1] {
+		case 'A':
+			return key{kind: keyUp}
+		case 'B':
+			return key{kind: keyDown}
+		case 'C':
+			return key{kind: keyRight}
+		case 'D':
+			return key{kind: keyLeft}
+		case 'H':
 			return key{kind: keyHome}
-		case "4", "8":
+		case 'F':
 			return key{kind: keyEnd}
-		case "5":
-			return key{kind: keyPageUp}
-		case "6":
-			return key{kind: keyPageDown}
-		}
-	case 'u':
-		code, mods, _ := strings.Cut(params, ";")
-		value, err := strconv.Atoi(code)
-		if err != nil {
-			return key{}
-		}
-		modifier, _, _ := strings.Cut(mods, ":")
-		shift := modifier == "2"
-		ctrl := modifier == "5"
-		switch {
-		case value == 27 && (modifier == "" || modifier == "1"):
-			return key{kind: keyEsc}
-		case value == 13 && (modifier == "" || modifier == "1"):
-			return key{kind: keyEnter}
-		case value == 9 && shift:
-			return key{kind: keyShiftTab}
-		case value == 9 && (modifier == "" || modifier == "1"):
-			return key{kind: keyTab}
-		case value == 'c' && ctrl:
-			return key{kind: keyCtrlC}
-		case value >= ' ' && value < 0x110000 && (modifier == "" || modifier == "1" || shift):
-			return key{kind: keyText, r: rune(value)}
 		}
 	}
 	return key{}

@@ -400,6 +400,76 @@ func TestOverlayFollowsNewCallsUnlessMovedAway(t *testing.T) {
 	}
 }
 
+func TestOverlayStableIDSelectionAcrossLiveResorts(t *testing.T) {
+	d, _ := newTestDashboard(t)
+	addCalls(d) // Targets sorted by recency: [0]=/Applications/Foo.app, [1]=/bin/ls
+
+	// Select /bin/ls and open its action menu.
+	o := newTestOverlay(t, d, tabTargets, 30)
+	o.Render(100)
+	press(t, o, kDown, kEnter)
+	if o.mode != modeMenu {
+		t.Fatalf("mode = %v, want modeMenu", o.mode)
+	}
+
+	// A new call for a brand-new target arrives in the background, shifting indices:
+	// [0]=/tmp/new.bin, [1]=/Applications/Foo.app, [2]=/bin/ls.
+	d.store.start(toolEvent{ID: "bg1", Tool: "open_binary", Args: map[string]any{"path": "/tmp/new.bin"}}, fixedNow.Add(5*time.Second))
+	o.Render(100)
+
+	// Pressing Enter in the open menu must still act on /bin/ls, NOT /Applications/Foo.app!
+	res := press(t, o, kEnter)
+	got, _ := res.Value.(map[string]any)
+	if !res.Done || got["target"] != "/bin/ls" {
+		t.Fatalf("after background re-sort, action target = %v, want /bin/ls", got["target"])
+	}
+}
+
+func TestOverlayCallDetailDoesNotAutoJumpOnNewCall(t *testing.T) {
+	d, _ := newTestDashboard(t)
+	addCalls(d) // newest call is c3 (list_strings)
+	o := newTestOverlay(t, d, tabInvestigation, 30)
+	o.Render(100)
+
+	// Open detail view on the newest call (follow is true).
+	press(t, o, kEnter)
+	if o.mode != modeDetail {
+		t.Fatalf("mode = %v, want modeDetail", o.mode)
+	}
+	if !strings.Contains(screen(o, 100), "list_strings") {
+		t.Fatal("expected list_strings detail")
+	}
+
+	// A new call arrives while reading the detail view.
+	d.store.start(toolEvent{ID: "c4", Tool: "decompile_function", Args: map[string]any{"path": "/bin/ls"}}, fixedNow.Add(10*time.Second))
+	// Even after a key press (scroll) and re-render, detail must stay on c3 (list_strings).
+	press(t, o, kDown)
+	detail := screen(o, 100)
+	if !strings.Contains(detail, "list_strings") || strings.Contains(detail, "decompile_function") {
+		t.Fatalf("detail view jumped to new call:\n%s", detail)
+	}
+}
+
+func TestOverlayProvidersMouseClickAccountsForHeaderRows(t *testing.T) {
+	d, _ := newTestDashboard(t)
+	o := newTestOverlay(t, d, tabProviders, 30)
+	o.Render(100)
+	// testdata/doctor.json has FailedOther=8, so providerList has 1 header row before Hopper (index 0).
+	if o.listBase == 0 {
+		t.Fatalf("expected non-zero listBase for Providers header row, got %d", o.listBase)
+	}
+	// Clicking on the header row itself should not change selection.
+	_, _ = o.HandleMouse(sdk.MouseEvent{Type: sdk.MouseClick, Button: sdk.MouseButtonLeft, X: 3, Y: o.bodyTop, ClickCount: 1})
+	if o.sel[tabProviders] != 0 {
+		t.Fatalf("clicking header row changed selection to %d", o.sel[tabProviders])
+	}
+	// Clicking on the second provider row (Ghidra, index 1) at bodyTop+listBase+1 selects Ghidra.
+	_, _ = o.HandleMouse(sdk.MouseEvent{Type: sdk.MouseClick, Button: sdk.MouseButtonLeft, X: 3, Y: o.bodyTop + o.listBase + 1, ClickCount: 1})
+	if o.sel[tabProviders] != 1 || o.selProviderID != "ghidra" {
+		t.Fatalf("sel=%d id=%q, want 1/ghidra", o.sel[tabProviders], o.selProviderID)
+	}
+}
+
 func TestOverlayInvalidatesOnChangesAndDetaches(t *testing.T) {
 	d, _ := newTestDashboard(t)
 	o := newTestOverlay(t, d, tabInvestigation, 24)

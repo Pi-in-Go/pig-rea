@@ -226,6 +226,25 @@ func (s *store) end(ev toolEvent, now time.Time) callEntry {
 	return c.entry()
 }
 
+// reconcileRunning closes any calls still marked running when the agent run finishes without delivering
+// tool_execution_end (e.g. interruption or dropped event), so the spinner does not stick permanently.
+// Returns the entries to persist for the reconciled calls.
+func (s *store) reconcileRunning(now time.Time) []callEntry {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var entries []callEntry
+	for _, c := range s.calls {
+		if c.Status != statusRunning {
+			continue
+		}
+		c.Status = statusError
+		c.Duration = max(now.Sub(c.Started), 0)
+		c.Error = "interrupted (no completion event)"
+		entries = append(entries, c.entry())
+	}
+	return entries
+}
+
 // trim drops the oldest finished calls beyond maxCalls. The caller holds the lock.
 func (s *store) trim() {
 	for len(s.calls) > maxCalls {

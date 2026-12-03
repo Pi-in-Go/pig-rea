@@ -89,6 +89,20 @@ func build(run runner, now func() time.Time) *sdk.Extension {
 		_ = ctx.AppendEntry(entryType, entry)
 		return nil, nil
 	})
+	reconcile := func(ctx sdk.Context, _ map[string]any) (any, error) {
+		entries := d.store.reconcileRunning(d.now())
+		if len(entries) == 0 {
+			return nil, nil
+		}
+		d.attach(ctx)
+		d.requestRefresh()
+		for _, entry := range entries {
+			_ = ctx.AppendEntry(entryType, entry)
+		}
+		return nil, nil
+	}
+	ext.OnEvent(sdk.EventAgentEnd, reconcile)
+	ext.OnEvent(sdk.EventAgentSettled, reconcile)
 
 	// Identity: one paragraph in a per-run prompt section, appended to the prompt rather than replacing it.
 	ext.OnEvent(sdk.EventBeforeAgentStart, func(ctx sdk.Context, data map[string]any) (any, error) {

@@ -61,8 +61,10 @@ jobs:
           replace github.com/MichaelKinsy/PiG/extensions/sdk => $PWD/.pig-src/extensions/sdk
           EOF
           GOWORK="$WORK_DIR/go.work" go -C components/rea/extensions/rea vet ./...
+          GOWORK="$WORK_DIR/go.work" GOOS=windows GOARCH=amd64 go -C components/rea/extensions/rea vet ./...
           GOWORK="$WORK_DIR/go.work" go -C components/rea/extensions/rea test -count=1 -race ./...
           GOWORK="$WORK_DIR/go.work" go -C components/rea/extensions/rea-dashboard vet ./...
+          GOWORK="$WORK_DIR/go.work" GOOS=windows GOARCH=amd64 go -C components/rea/extensions/rea-dashboard vet ./...
           GOWORK="$WORK_DIR/go.work" go -C components/rea/extensions/rea-dashboard test -count=1 -race ./...
 
       - name: Build PiG v0.9.0
@@ -87,7 +89,11 @@ jobs:
           ./.pig-bin/pig piglet validate dist/staged/piglets/pig-rea/piglet.yaml
           ./.pig-bin/pig piglet validate dist/staged/piglets/pig-rea-sealed/piglet.yaml
 
-      - name: Build fused Piglet binaries (linux/amd64)
+      # Note: `node components/rea/scripts/payload.mjs` downloads Node.js and `rea-agents` from
+      # the network and requires `zstd`, so CI builds the shell Piglet binaries without an embedded
+      # payload and smoke-tests `--version` and binary integrity. Full payload builds happen in release
+      # or local runs after executing `node components/rea/scripts/payload.mjs <os>/<arch>`.
+      - name: Build and smoke-test fused Piglet binaries (linux/amd64, no embedded payload)
         env:
           PIG_HOME: ${{ runner.temp }}/pig-home
           PIG_SOURCE_ROOT: ${{ github.workspace }}/.pig-src
@@ -102,3 +108,5 @@ jobs:
             --targets linux/amd64 \
             --out dist/pig-rea-sealed
           ls -lh dist/pig-rea dist/pig-rea-sealed
+          ./dist/pig-rea --version
+          ./dist/pig-rea-sealed --version

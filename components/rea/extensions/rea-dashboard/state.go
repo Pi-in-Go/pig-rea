@@ -354,40 +354,46 @@ func (d *dashboard) applyUI() {
 
 	hsig := strings.Join(headerLines(m, 200), "\n")
 	d.mu.Lock()
-	changed := hsig != d.headerSig
-	d.headerSig = hsig
+	hchanged := hsig != d.headerSig
 	d.mu.Unlock()
-	if changed {
-		_ = ctx.SetHeaderRenderer(func(width int) []string { return headerLines(d.model(), width) })
+	if hchanged {
+		if err := ctx.SetHeaderRenderer(func(width int) []string { return headerLines(d.model(), width) }); err == nil {
+			d.mu.Lock()
+			d.headerSig = hsig
+			d.mu.Unlock()
+		}
 	}
 
 	wsig := strings.Join(widgetLines(m, 200), "\n")
 	d.mu.Lock()
 	wchanged := wsig != d.widgetSig
-	d.widgetSig = wsig
 	shown := d.widgetShown
 	d.mu.Unlock()
 	if wchanged {
 		opts := sdk.WidgetOptions{"placement": "aboveEditor"}
 		if len(m.Calls) == 0 {
+			var err error
 			if shown {
-				_ = ctx.SetWidget(widgetKey, nil, opts)
+				err = ctx.SetWidget(widgetKey, nil, opts)
 			}
-			d.setWidgetShown(false)
+			if err == nil {
+				d.mu.Lock()
+				d.widgetSig = wsig
+				d.widgetShown = false
+				d.mu.Unlock()
+			}
 		} else {
-			_ = ctx.SetWidgetRenderer(widgetKey, func(width int) []string { return widgetLines(d.model(), width) }, opts)
-			d.setWidgetShown(true)
+			if err := ctx.SetWidgetRenderer(widgetKey, func(width int) []string { return widgetLines(d.model(), width) }, opts); err == nil {
+				d.mu.Lock()
+				d.widgetSig = wsig
+				d.widgetShown = true
+				d.mu.Unlock()
+			}
 		}
 	}
-	if running, _, _ := counts(m.Calls); changed || wchanged || running > 0 {
+	if running, _, _ := counts(m.Calls); hchanged || wchanged || running > 0 {
 		d.notifySubs()
 	}
-}
-
-func (d *dashboard) setWidgetShown(v bool) {
-	d.mu.Lock()
-	d.widgetShown = v
-	d.mu.Unlock()
 }
 
 func (d *dashboard) root() context.Context {

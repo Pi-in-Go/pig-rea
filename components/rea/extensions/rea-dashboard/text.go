@@ -2,8 +2,9 @@ package readashboard
 
 import (
 	"strings"
-	"unicode"
 	"unicode/utf8"
+
+	"github.com/MichaelKinsy/PiG/extensions/sdk/tui"
 )
 
 // Everything the dashboard draws that came from outside (tool arguments, REA results, doctor output, file
@@ -61,36 +62,9 @@ func isControl(r rune) bool {
 	return r < 0x20 || r == 0x7f || r >= 0x80 && r < 0xa0 || r == 0x2028 || r == 0x2029
 }
 
-// cellWidth is the number of terminal cells r occupies.
-func cellWidth(r rune) int {
-	switch {
-	case r == 0:
-		return 0
-	case r < 0x300:
-		return 1
-	case unicode.In(r, unicode.Mn, unicode.Me, unicode.Cf):
-		return 0
-	case r >= 0x1100 && r <= 0x115f,
-		r >= 0x2e80 && r <= 0xa4cf,
-		r >= 0xac00 && r <= 0xd7a3,
-		r >= 0xf900 && r <= 0xfaff,
-		r >= 0xfe30 && r <= 0xfe6f,
-		r >= 0xff00 && r <= 0xff60,
-		r >= 0xffe0 && r <= 0xffe6,
-		r >= 0x1f300 && r <= 0x1faff,
-		r >= 0x20000 && r <= 0x3fffd:
-		return 2
-	}
-	return 1
-}
-
-// textWidth is the width of s in terminal cells.
+// textWidth is the width of s in terminal cells, matching PiG's TUI width calculation.
 func textWidth(s string) int {
-	n := 0
-	for _, r := range s {
-		n += cellWidth(r)
-	}
-	return n
+	return tui.VisibleWidth(s)
 }
 
 // truncate cuts s to at most w cells, ending in an ellipsis when it cut anything.
@@ -101,27 +75,15 @@ func truncate(s string, w int) string {
 	if textWidth(s) <= w {
 		return s
 	}
-	used := 0
-	end := 0
-	for i, r := range s {
-		cw := cellWidth(r)
-		if used+cw > w-1 {
-			end = i
-			break
-		}
-		used += cw
-		end = i + utf8.RuneLen(r)
-	}
-	return s[:end] + "…"
+	return tui.StripTerminalSequences(tui.TruncateToWidth(s, w, "…", false))
 }
 
 // padTo pads s with spaces to w cells; a longer s is truncated.
 func padTo(s string, w int) string {
-	s = truncate(s, w)
-	if gap := w - textWidth(s); gap > 0 {
-		return s + strings.Repeat(" ", gap)
+	if w <= 0 {
+		return ""
 	}
-	return s
+	return tui.StripTerminalSequences(tui.TruncateToWidth(s, w, "…", true))
 }
 
 // renderSegs lays segs out in at most w cells and styles each piece.
@@ -153,26 +115,17 @@ func segsWidth(segs []seg) int {
 	return n
 }
 
-// wrapText hard-wraps s at w cells. Empty input gives one empty line.
+// wrapText wraps s to at most w cells per line. Empty input gives one empty line.
 func wrapText(s string, w int) []string {
 	s = sanitize(s)
-	if w <= 0 {
+	if w <= 0 || s == "" {
 		return []string{""}
 	}
-	var out []string
-	var line strings.Builder
-	used := 0
-	for _, r := range s {
-		cw := cellWidth(r)
-		if used+cw > w && used > 0 {
-			out = append(out, line.String())
-			line.Reset()
-			used = 0
-		}
-		line.WriteRune(r)
-		used += cw
+	lines := tui.WrapTextWithAnsi(s, w)
+	if len(lines) == 0 {
+		return []string{""}
 	}
-	return append(out, line.String())
+	return lines
 }
 
 // short cuts s to n runes for storage, marking the cut.

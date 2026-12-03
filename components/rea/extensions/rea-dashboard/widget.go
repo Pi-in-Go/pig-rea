@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"sort"
 	"time"
+
+	"github.com/MichaelKinsy/PiG/extensions/sdk/tui"
 )
 
 // maxWidgetLines is the most rows the widget uses above the editor.
@@ -26,20 +28,16 @@ func fmtDuration(d time.Duration) string {
 // tailFit keeps the end of s within w cells: a path's last segments say more than its first.
 func tailFit(s string, w int) string {
 	s = sanitize(s)
-	if textWidth(s) <= w {
+	total := textWidth(s)
+	if total <= w {
 		return s
 	}
 	if w <= 1 {
 		return truncate(s, w)
 	}
-	runes := []rune(s)
-	used := 0
-	i := len(runes)
-	for i > 0 && used+cellWidth(runes[i-1]) <= w-1 {
-		i--
-		used += cellWidth(runes[i])
-	}
-	return "…" + string(runes[i:])
+	keep := w - 1
+	tail := tui.SliceByColumn(s, total-keep, keep, true)
+	return "…" + tail
 }
 
 // callStatusGlyph is the icon and style of a call; running calls turn with the clock.

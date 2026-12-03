@@ -62,6 +62,7 @@ func execREA(ctx context.Context, srv reaServer, args []string, limit int) ([]by
 	out := &capWriter{limit: limit, stop: cancel}
 	errs := &capWriter{limit: 4 << 10, stop: func() {}}
 	cmd := exec.CommandContext(cctx, srv.Node, append([]string{srv.Entry}, args...)...)
+	configureProcessGroup(cmd)
 	cmd.Stdout, cmd.Stderr = out, errs
 	cmd.WaitDelay = 2 * time.Second
 	err := cmd.Run()

@@ -6,11 +6,14 @@ import (
 	"time"
 )
 
-// view is one frame of a tab: its rows, the selected row (-1 for a pane that scrolls) and the key hints.
+// view is one frame of a tab: its rows, the selected row (-1 for a pane that scrolls), the first selectable
+// row index (base) and count of selectable items (items), and the key hints.
 type view struct {
-	rows [][]seg
-	sel  int
-	hint string
+	rows  [][]seg
+	sel   int
+	base  int
+	items int
+	hint  string
 }
 
 func (v *view) add(segs ...seg) { v.rows = append(v.rows, segs) }
@@ -66,15 +69,6 @@ func (o *overlay) build(m model, w int) view {
 	return o.about(m, w)
 }
 
-func (o *overlay) clamp(n int) int {
-	if n == 0 {
-		o.sel[o.tab] = 0
-		return -1
-	}
-	o.sel[o.tab] = min(max(o.sel[o.tab], 0), n-1)
-	return o.sel[o.tab]
-}
-
 // ── Investigation ────────────────────────────────────────────────────────────
 
 func (o *overlay) investigation(m model, w int) view {
@@ -86,10 +80,8 @@ func (o *overlay) investigation(m model, w int) view {
 		v.add(seg{"Calls the agent makes with REA's tools appear here as they run, and are kept with the session.", styDim})
 		return v
 	}
-	if o.follow {
-		o.sel[o.tab] = len(m.Calls) - 1
-	}
-	v.sel = o.clamp(len(m.Calls))
+	v.sel = o.resolveCallIndex(m)
+	v.items = len(m.Calls)
 	for _, c := range m.Calls {
 		v.add(callLine(c, m.Now, w, true)...)
 	}
@@ -100,7 +92,7 @@ func (o *overlay) investigation(m model, w int) view {
 // is not stored: it stays in the transcript.
 func (o *overlay) callDetail(m model, w int) view {
 	v := view{sel: -1, hint: hintScroll}
-	c := m.Calls[o.clamp(len(m.Calls))]
+	c := m.Calls[o.resolveCallIndex(m)]
 	glyph, style := callStatusGlyph(c, m.Now)
 	v.add(seg{c.Tool, styBold}, seg{"  " + glyph + " " + statusWord(c.Status), style}, seg{"  " + fmtDuration(callElapsed(c, m.Now)), styDim})
 	v.blank()
@@ -178,7 +170,9 @@ func (o *overlay) targetList(m model, w int) view {
 		v.add(seg{"Binaries, apps and URLs that REA calls name in their arguments are listed here.", styDim})
 		return v
 	}
-	v.sel = o.clamp(len(ts))
+	_, sel, _ := o.resolveTarget(m)
+	v.sel = sel
+	v.items = len(ts)
 	for _, t := range ts {
 		count := fmt.Sprintf("%3d× ", t.Count)
 		space := w - textWidth(count) - 2
@@ -314,7 +308,7 @@ func (o *overlay) providerList(m model, w int) view {
 	}
 	base := len(v.rows)
 	ps := providersFor(m)
-	sel := o.clamp(len(ps))
+	_, sel, _ := o.resolveProvider(m)
 	for _, p := range ps {
 		glyph, style := providerMark(p.State)
 		label := p.Label
@@ -324,14 +318,15 @@ func (o *overlay) providerList(m model, w int) view {
 		}
 		v.add(row...)
 	}
+	v.base = base
+	v.items = len(ps)
 	v.sel = base + sel
 	return v
 }
 
 func (o *overlay) providerDetail(m model, w int) view {
 	v := view{sel: -1, hint: hintScroll}
-	ps := providersFor(m)
-	p := ps[o.clamp(len(ps))]
+	p, _, _ := o.resolveProvider(m)
 	glyph, style := providerMark(p.State)
 	v.add(seg{p.Label, styBold}, seg{"  " + glyph + " " + stateWord(p.State), style})
 	if p.Version != "" {

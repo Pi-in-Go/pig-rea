@@ -70,7 +70,7 @@ func TestLoadRegistersTheSurfaces(t *testing.T) {
 	if !h.cmds["rea"] || len(h.cmds) != 1 {
 		t.Fatalf("commands = %v (the runtime member owns /rea-runtime)", h.cmds)
 	}
-	for _, event := range []string{"session_start", "session_tree", "session_shutdown", "mcp_servers_change", "tool_execution_start", "tool_execution_update", "tool_execution_end", "before_agent_start"} {
+	for _, event := range []string{"session_start", "session_tree", "session_shutdown", "mcp_servers_change", "tool_execution_start", "tool_execution_update", "tool_execution_end", "agent_end", "agent_settled", "before_agent_start"} {
 		if !h.Registered(event) {
 			t.Errorf("no handler for %s", event)
 		}
@@ -428,4 +428,64 @@ func TestDirectREAToolCardsAndOtherToolsLeftToPiG(t *testing.T) {
 	if none.Use != "none" {
 		t.Fatalf("read resolve = %+v", none)
 	}
+}
+
+func TestAgentEndReconcilesOrphanRunningCalls(t *testing.T) {
+	_, servers := payload(t)
+	h := startWithServers(t, readashboard.WithRunner((&fakeREA{}).run), HostOptions{}, servers)
+	h.Fire("session_start", map[string]any{"reason": "startup"})
+
+	// Start a REA tool call without ever delivering tool_execution_end.
+	h.Fire("tool_execution_start", map[string]any{
+		"toolCallId": "orphan-1",
+		"toolName":   "mcp__rea__inspect_artifact",
+		"args":       map[string]any{"path": "/bin/ls"},
+	})
+	eventually(t, "running widget", func() bool {
+		return strings.Contains(lastLines(h, "ui.setWidget"), "inspect_artifact")
+	})
+
+	// Agent finishes: the orphaned running call must be reconciled to error and persisted.
+	h.Fire("agent_end", map[string]any{})
+	eventually(t, "reconciled entry", func() bool {
+		return len(h.CallsTo("appendEntry")) == 1
+	})
+	eventually(t, "reconciled widget", func() bool {
+		return strings.Contains(lastLines(h, "ui.setWidget"), "✗")
+	})
+
+	// A subsequent agent_settled with no remaining running calls must not duplicate entries.
+	h.Fire("agent_settled", map[string]any{})
+	time.Sleep(100 * time.Millisecond)
+	if n := len(h.CallsTo("appendEntry")); n != 1 {
+		t.Fatalf("appendEntry called %d times, want 1", n)
+	}
+}
+
+func TestDrawSignatureCommitsOnlyAfterSuccess(t *testing.T) {
+	_, servers := payload(t)
+	var mu sync.Mutex
+	failHeader := true
+	headerAttempts := 0
+	h := startWithServers(t, readashboard.WithRunner((&fakeREA{}).run), HostOptions{
+		OnCall: func(method string, _ map[string]any) (map[string]any, string) {
+			if method == "ui.setHeader" {
+				mu.Lock()
+				defer mu.Unlock()
+				headerAttempts++
+				if failHeader {
+					failHeader = false
+					return nil, "transient UI failure"
+				}
+			}
+			return map[string]any{}, ""
+		},
+	}, servers)
+	// The first header draw fails, so headerSig must not be committed and the next tick/refresh must retry and succeed.
+	eventually(t, "header retry", func() bool {
+		mu.Lock()
+		defer mu.Unlock()
+		return headerAttempts >= 2 && !failHeader
+	})
+	_ = h
 }

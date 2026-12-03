@@ -100,6 +100,38 @@ func TestSanitizeAndWidth(t *testing.T) {
 	}
 }
 
+func TestEmojiAndZeroWidthTextWidth(t *testing.T) {
+	// BMP emoji (✅, ⭐, ⚡), SMP flag emoji, and combining marks must match terminal cell width.
+	for _, tc := range []struct {
+		in   string
+		want int
+	}{
+		{"✅", 2},
+		{"⭐", 2},
+		{"⚡", 2},
+		{"🇺🇸", 2},
+		{"a\u0301b", 2},
+	} {
+		if got := textWidth(tc.in); got != tc.want {
+			t.Errorf("textWidth(%q) = %d, want %d", tc.in, got, tc.want)
+		}
+	}
+	// Truncate and wrap must never exceed the requested width even with BMP/SMP emoji.
+	s := "✅ ⭐ ⚡ 🇺🇸 target"
+	for _, w := range []int{1, 2, 3, 4, 5, 6, 8, 10} {
+		if got := truncate(s, w); textWidth(got) > w {
+			t.Errorf("truncate(%q, %d) = %q has width %d", s, w, got, textWidth(got))
+		}
+		if w >= 2 { // a 2-cell wide emoji cannot be split into a 1-cell column
+			for _, line := range wrapText(s, w) {
+				if textWidth(line) > w {
+					t.Errorf("wrapText(%q, %d) line %q has width %d", s, w, line, textWidth(line))
+				}
+			}
+		}
+	}
+}
+
 func TestParseKey(t *testing.T) {
 	for in, want := range map[string]key{
 		"\x1b[A": {kind: keyUp}, "\x1bOB": {kind: keyDown}, "\x1b[1;5C": {kind: keyRight}, "\x1b[D": {kind: keyLeft},
@@ -107,6 +139,28 @@ func TestParseKey(t *testing.T) {
 		"\x1b[5~": {kind: keyPageUp}, "\x1b[6~": {kind: keyPageDown}, "\x1b[H": {kind: keyHome}, "\x1b[4~": {kind: keyEnd},
 		"q": {kind: keyText, r: 'q'}, "\x1b[113u": {kind: keyText, r: 'q'}, "\x1b[9u": {kind: keyTab}, "\x1b[9;2u": {kind: keyShiftTab},
 		"\x03": {kind: keyCtrlC}, "\x1b[99;5u": {kind: keyCtrlC}, "\x1b[113;1:3u": {}, "\x1b[1;1:3A": {}, "": {}, "\x1bx": {}, "\x1b[<0;1;1M": {},
+	} {
+		if got := parseKey(in); got != want {
+			t.Errorf("parseKey(%q) = %+v, want %+v", in, got, want)
+		}
+	}
+}
+
+func TestParseKeyKittyLockBitsAndAlternateForms(t *testing.T) {
+	for in, want := range map[string]key{
+		"\x1b[27;129u":   {kind: keyEsc},          // Esc + NumLock (1 + 128)
+		"\x1b[27;65u":    {kind: keyEsc},          // Esc + CapsLock (1 + 64)
+		"\x1b[27;193u":   {kind: keyEsc},          // Esc + CapsLock + NumLock
+		"\x1b[99;69u":    {kind: keyCtrlC},        // Ctrl+C + CapsLock (1 + 4 + 64)
+		"\x1b[99;133u":   {kind: keyCtrlC},        // Ctrl+C + NumLock (1 + 4 + 128)
+		"\x1b[13;129u":   {kind: keyEnter},        // Enter + NumLock
+		"\x1b[9;130u":    {kind: keyShiftTab},     // Shift+Tab + NumLock (1 + 1 + 128)
+		"\x1b[113:81;2u": {kind: keyText, r: 'Q'}, // Shifted alternate-key Kitty form
+		"\x1b[113;129u":  {kind: keyText, r: 'q'}, // Printable + NumLock
+		"\x1b[27;129:3u": {},                      // Key release with NumLock dropped
+		"\x1b[99;69:3u":  {},                      // Ctrl+C release dropped
+		"\x1b[1;129A":    {kind: keyUp},           // Up arrow + NumLock
+		"\x1b[1;129B":    {kind: keyDown},         // Down arrow + NumLock
 	} {
 		if got := parseKey(in); got != want {
 			t.Errorf("parseKey(%q) = %+v, want %+v", in, got, want)

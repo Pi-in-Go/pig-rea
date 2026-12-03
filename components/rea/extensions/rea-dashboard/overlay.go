@@ -53,24 +53,28 @@ type overlay struct {
 	d      *dashboard
 	height func() int
 
-	mu         sync.Mutex
-	tab        tabID
-	sel        [tabCount]int
-	follow     bool // the Investigation selection follows the newest call
-	mode       mode
-	menuSel    int
-	scroll     int
-	rawOpen    bool
-	notice     string
-	invalidate func()
-	unsub      func()
-	closed     bool
+	mu            sync.Mutex
+	tab           tabID
+	sel           [tabCount]int
+	selCallID     string // stable ID of selected call in Investigation
+	selTarget     string // stable target Value in Targets
+	selProviderID string // stable provider ID in Providers
+	follow        bool   // the Investigation selection follows the newest call
+	mode          mode
+	menuSel       int
+	scroll        int
+	rawOpen       bool
+	notice        string
+	invalidate    func()
+	unsub         func()
+	closed        bool
 
 	// Where the last frame put things, for the mouse.
 	bodyTop  int
 	bodyRows int
 	offset   int
-	listLen  int
+	listBase int // row index of the first selectable item in v.rows (e.g. header rows in Providers)
+	listLen  int // number of selectable items in the last rendered list
 	tabSpans [tabCount][2]int
 }
 
@@ -127,8 +131,8 @@ func (o *overlay) Render(width int) []string {
 	w, h := max(width-2, 1), max(o.termHeight()-2, 1)
 	m := o.d.model()
 	v := o.build(m, w)
-	o.listLen = len(v.rows)
-
+	o.listBase = v.base
+	o.listLen = v.items
 	out := make([]string, 0, h)
 	out = append(out, o.tabBar(w))
 	if h >= 4 {
@@ -239,10 +243,10 @@ func (o *overlay) HandleMouse(ev sdk.MouseEvent) (sdk.RemoteComponentResult, err
 			}
 			break
 		}
-		idx := o.offset + ev.Y - o.bodyTop
+		row := o.offset + ev.Y - o.bodyTop
+		idx := row - o.listBase
 		if o.mode == modeList && o.tab != tabAbout && ev.Y >= o.bodyTop && ev.Y < o.bodyTop+o.bodyRows && idx >= 0 && idx < o.listLen {
-			o.sel[o.tab] = idx
-			o.follow = o.tab == tabInvestigation && idx == o.listLen-1
+			o.selectIndex(idx, m)
 			if ev.ClickCount >= 2 {
 				return o.enter(m), nil
 			}
@@ -261,9 +265,10 @@ func (o *overlay) switchTab(t tabID) {
 }
 
 func (o *overlay) key(k key, m model) sdk.RemoteComponentResult {
-	// A selection that follows the newest call is on it, whether or not a frame was drawn since it arrived.
-	if o.follow && o.tab == tabInvestigation && len(m.Calls) > 0 {
+	// Keep list selection synced to the newest call only while in list mode; never jump out of detail view.
+	if o.mode == modeList && o.follow && o.tab == tabInvestigation && len(m.Calls) > 0 {
 		o.sel[tabInvestigation] = len(m.Calls) - 1
+		o.selCallID = m.Calls[len(m.Calls)-1].ID
 	}
 	switch k.kind {
 	case keyCtrlC:
@@ -355,10 +360,9 @@ func (o *overlay) move(delta int, m model) {
 		if n == 0 {
 			return
 		}
-		o.sel[o.tab] = min(max(o.sel[o.tab]+delta, 0), n-1)
-		if o.tab == tabInvestigation {
-			o.follow = o.sel[o.tab] == n-1
-		}
+		cur := o.resolveSelection(m)
+		next := min(max(cur+delta, 0), n-1)
+		o.selectIndex(next, m)
 	default:
 		o.scroll = max(o.scroll+delta, 0)
 		if delta == 1<<30 {
@@ -367,20 +371,135 @@ func (o *overlay) move(delta int, m model) {
 	}
 }
 
-// selectedTarget is the target under the Targets selection.
-func (o *overlay) selectedTarget(m model) (target, bool) {
+// selectIndex sets the selection for the current tab to idx and records the item's stable ID.
+func (o *overlay) selectIndex(idx int, m model) {
+	n := o.listSize(m)
+	if n == 0 {
+		o.sel[o.tab] = 0
+		return
+	}
+	idx = min(max(idx, 0), n-1)
+	o.sel[o.tab] = idx
+	switch o.tab {
+	case tabInvestigation:
+		o.selCallID = m.Calls[idx].ID
+		o.follow = idx == n-1
+	case tabTargets:
+		ts := targets(m.Calls)
+		if idx < len(ts) {
+			o.selTarget = ts[idx].Value
+		}
+	case tabProviders:
+		ps := providersFor(m)
+		if idx < len(ps) {
+			o.selProviderID = ps[idx].ID
+		}
+	}
+}
+
+// resolveSelection finds the current index of the active tab's selected item by its stable ID,
+// falling back to the clamped stored index when the ID is unset or no longer present.
+func (o *overlay) resolveSelection(m model) int {
+	switch o.tab {
+	case tabInvestigation:
+		return o.resolveCallIndex(m)
+	case tabTargets:
+		_, idx, ok := o.resolveTarget(m)
+		if !ok {
+			return 0
+		}
+		return idx
+	case tabProviders:
+		_, idx, ok := o.resolveProvider(m)
+		if !ok {
+			return 0
+		}
+		return idx
+	}
+	return 0
+}
+
+func (o *overlay) resolveCallIndex(m model) int {
+	if len(m.Calls) == 0 {
+		o.sel[tabInvestigation] = 0
+		o.selCallID = ""
+		return -1
+	}
+	if o.mode == modeList && o.follow {
+		idx := len(m.Calls) - 1
+		o.sel[tabInvestigation] = idx
+		o.selCallID = m.Calls[idx].ID
+		return idx
+	}
+	if o.selCallID != "" {
+		for i, c := range m.Calls {
+			if c.ID == o.selCallID {
+				o.sel[tabInvestigation] = i
+				return i
+			}
+		}
+	}
+	idx := min(max(o.sel[tabInvestigation], 0), len(m.Calls)-1)
+	o.sel[tabInvestigation] = idx
+	o.selCallID = m.Calls[idx].ID
+	return idx
+}
+
+func (o *overlay) resolveTarget(m model) (target, int, bool) {
 	ts := targets(m.Calls)
 	if len(ts) == 0 {
-		return target{}, false
+		o.sel[tabTargets] = 0
+		o.selTarget = ""
+		return target{}, -1, false
 	}
-	return ts[min(max(o.sel[tabTargets], 0), len(ts)-1)], true
+	if o.selTarget != "" {
+		for i, t := range ts {
+			if t.Value == o.selTarget {
+				o.sel[tabTargets] = i
+				return t, i, true
+			}
+		}
+	}
+	idx := min(max(o.sel[tabTargets], 0), len(ts)-1)
+	o.sel[tabTargets] = idx
+	o.selTarget = ts[idx].Value
+	return ts[idx], idx, true
+}
+
+func (o *overlay) resolveProvider(m model) (provider, int, bool) {
+	ps := providersFor(m)
+	if len(ps) == 0 {
+		o.sel[tabProviders] = 0
+		o.selProviderID = ""
+		return provider{}, -1, false
+	}
+	if o.selProviderID != "" {
+		for i, p := range ps {
+			if p.ID == o.selProviderID {
+				o.sel[tabProviders] = i
+				return p, i, true
+			}
+		}
+	}
+	idx := min(max(o.sel[tabProviders], 0), len(ps)-1)
+	o.sel[tabProviders] = idx
+	o.selProviderID = ps[idx].ID
+	return ps[idx], idx, true
+}
+
+// selectedTarget is the target under the Targets selection.
+func (o *overlay) selectedTarget(m model) (target, bool) {
+	t, _, ok := o.resolveTarget(m)
+	return t, ok
 }
 
 func (o *overlay) enter(m model) sdk.RemoteComponentResult {
 	switch {
 	case o.tab == tabInvestigation && o.mode == modeList && len(m.Calls) > 0:
+		o.resolveCallIndex(m)
 		o.mode, o.scroll = modeDetail, 0
 	case o.tab == tabProviders && o.mode == modeList && o.listSize(m) > 0:
+		o.resolveProvider(m)
 		o.mode, o.scroll = modeDetail, 0
 	case o.tab == tabTargets && o.mode == modeList:
 		if _, ok := o.selectedTarget(m); ok {
