@@ -67,7 +67,7 @@ func ensureUnpacked(root string, src payloadSource, info payloadInfo) (layout, b
 	if err := extract(src, info, staging); err != nil {
 		return layout{}, false, err
 	}
-	if err := os.WriteFile(filepath.Join(staging, sentinelName), []byte(info.ArchiveSha256+"\n"), 0o644); err != nil {
+	if err := writeFilePreserveMode(filepath.Join(staging, sentinelName), []byte(info.ArchiveSha256+"\n")); err != nil {
 		return layout{}, false, err
 	}
 	if err := os.Rename(staging, l.dir); err != nil {
@@ -83,6 +83,16 @@ func ensureUnpacked(root string, src payloadSource, info payloadInfo) (layout, b
 		}
 	}
 	return l, true, nil
+}
+
+// writeFilePreserveMode writes data to path, preserving existing file permissions
+// when the file already exists and defaulting to 0o644 for new files.
+func writeFilePreserveMode(path string, data []byte) error {
+	mode := fs.FileMode(0o644)
+	if info, err := os.Stat(path); err == nil {
+		mode = info.Mode().Perm()
+	}
+	return os.WriteFile(path, data, mode)
 }
 
 // tarEntries reads the embedded archive and calls visit for every entry with the entry's content (nil for a directory). It

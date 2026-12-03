@@ -110,11 +110,11 @@ func ensureSkills(root string, tree map[string][]byte) (skillSet, error) {
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 			return skillSet{}, err
 		}
-		if err := os.WriteFile(target, f.data, 0o644); err != nil {
+		if err := writeFilePreserveMode(target, f.data); err != nil {
 			return skillSet{}, err
 		}
 	}
-	if err := os.WriteFile(filepath.Join(staging, skillsSentinel), []byte(digest+"\n"), 0o644); err != nil {
+	if err := writeFilePreserveMode(filepath.Join(staging, skillsSentinel), []byte(digest+"\n")); err != nil {
 		return skillSet{}, err
 	}
 	if err := os.Rename(staging, set.dir); err != nil {
