@@ -99,12 +99,12 @@ func TestFormatInspect(t *testing.T) {
 
 func TestFindREAAndPayloadDir(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "payload.json"), []byte(`{"target":"linux/amd64","rea":{"package":"rea-agents","version":"6.8.0"},"node":{"version":"24.22.2"},"treeSha256":"abc","files":3,"bytes":9}`), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "payload.json"), []byte(`{"target":"linux/amd64","rea":{"package":"rea-agents","version":"7.0.0"},"node":{"version":"24.22.2"},"treeSha256":"abc","files":3,"bytes":9}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	node := filepath.Join(dir, "node", "bin", "node")
 	srv := findREA(registered(node, filepath.Join(dir, "rea", "scripts", "rea.mjs")))
-	if !srv.Present || srv.Dir != dir || srv.Payload.Rea.Version != "6.8.0" || srv.Payload.TreeSha256 != "abc" || srv.Entry != filepath.Join(dir, "rea", "scripts", "rea.mjs") || !srv.runnable() {
+	if !srv.Present || srv.Dir != dir || srv.Payload.Rea.Version != "7.0.0" || srv.Payload.TreeSha256 != "abc" || srv.Entry != filepath.Join(dir, "rea", "scripts", "rea.mjs") || !srv.runnable() {
 		t.Fatalf("server = %+v", srv)
 	}
 	// Windows layout: node\node.exe.

@@ -67,11 +67,24 @@ func renderResult(result sdk.ToolRenderResult, opts sdk.ToolRenderResultOptions,
 			head = append(head, seg{fmt.Sprintf(" · %s · %s", plural(sum.Evidence, "evidence", "evidence"), plural(sum.Limitations, "limitation", "limitations")), ""})
 		}
 	}
+	if sum.PartialCount > 0 {
+		head = append(head, seg{fmt.Sprintf(" · %s", plural(sum.PartialCount, "partial observation", "partial observations")), styYellow})
+	}
+	if sum.HasMore {
+		if sum.PageCount > 0 {
+			head = append(head, seg{fmt.Sprintf(" · more (%d pages)", sum.PageCount), styCyan})
+		} else {
+			head = append(head, seg{" · more", styCyan})
+		}
+	}
 	if rc.DurationMs != nil {
 		head = append(head, seg{" · " + fmtDuration(msDuration(*rc.DurationMs)), styDim})
 	}
 	lines := []string{renderSegs(head, width)}
 	if opts.Expanded || rc.Expanded {
+		if sum.EvidenceID != "" {
+			lines = append(lines, renderSegs([]seg{{"  evidence_id: " + sum.EvidenceID, styCyan}}, width))
+		}
 		for _, l := range sum.LimitationSample {
 			lines = append(lines, renderSegs([]seg{{"  limitation: " + l, styYellow}}, width))
 		}

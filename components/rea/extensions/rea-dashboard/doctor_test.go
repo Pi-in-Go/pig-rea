@@ -10,7 +10,7 @@ func TestParseRealDoctorSample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if report.Healthy || report.REAVersion != "6.8.0" || report.Tools != 229 {
+	if report.Healthy || report.REAVersion != "7.0.0" || report.Tools != 274 {
 		t.Fatalf("report = %+v", report)
 	}
 	var ids []string
@@ -126,7 +126,7 @@ func TestEnvVarsMatchReaSchemaNames(t *testing.T) {
 func TestRunDoctorUsesReportDespiteExitStatus(t *testing.T) {
 	fr := &fakeRunner{t: t}
 	report, err := runDoctor(t.Context(), fr.run, testServer)
-	if err != nil || report.REAVersion != "6.8.0" {
+	if err != nil || report.REAVersion != "7.0.0" {
 		t.Fatalf("report=%+v err=%v", report, err)
 	}
 	fr.failure = errTest

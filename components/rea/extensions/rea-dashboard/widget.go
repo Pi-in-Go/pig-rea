@@ -68,8 +68,20 @@ func callLine(c call, now time.Time, w int, withCounts bool) []seg {
 		prefix = " ↳"
 	}
 	right := fmtDuration(callElapsed(c, now))
-	if withCounts && c.Status != statusRunning && c.Counted {
-		right += fmt.Sprintf(" · ev %d · lim %d", c.Evidence, c.Limitations)
+	if withCounts && c.Status != statusRunning {
+		if c.Counted {
+			right += fmt.Sprintf(" · ev %d · lim %d", c.Evidence, c.Limitations)
+		}
+		if c.PartialCount > 0 {
+			right += fmt.Sprintf(" · partial %d", c.PartialCount)
+		}
+		if c.HasMore {
+			if c.PageCount > 0 {
+				right += fmt.Sprintf(" · %dp+", c.PageCount)
+			} else {
+				right += " · more"
+			}
+		}
 	}
 	left := prefix + glyph + " " + c.Tool
 	segs := []seg{{prefix, styDim}, {glyph, style}, {" " + c.Tool, styBold}}

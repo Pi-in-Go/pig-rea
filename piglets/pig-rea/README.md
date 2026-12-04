@@ -3,7 +3,7 @@
 [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) as one executable. "See a feature you like. Understand how it
 works, down to the binary level." `pig-rea` is a PiG Binary whose agent is set up for that work:
 
-- **REA's 229 MCP tools and 6 prompts**, from the published `rea-agents` 6.8.0 running unmodified on its own Node 24.22.2,
+- **REA's 274 MCP tools and 6 prompts**, from the published `rea-agents` 7.0.0 running unmodified on its own Node 24.22.2,
   both embedded in the Binary. No Node, npm, npx or network is needed at runtime. The first start of a REA version unpacks
   it into `~/.pig/agent/rea/` (about 2 s); later starts reuse it.
 - **REA's skill** (`pigpen-reverse-engineer-anything`, REA's own text) and **`pigpen-derive-a-harness`**, which turns REA

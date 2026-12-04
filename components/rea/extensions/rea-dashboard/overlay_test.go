@@ -229,7 +229,7 @@ func TestOverlayProvidersAndAbout(t *testing.T) {
 	// About.
 	press(t, o, "4")
 	about := screen(o, 120)
-	for _, want := range []string{"6.8.0", "rea-agents-6.8.0", "24.22.2", "darwin/arm64", "/p", testServer.Payload.TreeSha256, "8965", "run /rea-runtime verify", "/p/node/bin/node /p/rea/scripts/rea.mjs mcp", "0.1.0"} {
+	for _, want := range []string{"7.0.0", "rea-agents-7.0.0", "24.22.2", "darwin/arm64", "/p", testServer.Payload.TreeSha256, "8965", "run /rea-runtime verify", "/p/node/bin/node /p/rea/scripts/rea.mjs mcp", "0.1.0"} {
 		if !strings.Contains(about, want) {
 			t.Errorf("about lacks %q:\n%s", want, about)
 		}
@@ -496,5 +496,28 @@ func TestOverlayInvalidatesOnChangesAndDetaches(t *testing.T) {
 	case <-calls:
 		t.Fatal("invalidated after dispose")
 	default:
+	}
+}
+
+func TestOverlayCallDetailShowsCompactEvidenceAndPaging(t *testing.T) {
+	d, _ := newTestDashboard(t)
+	compact := `{"evidence_id":"ev_view_7","normalized_result":{"parent_evidence_id":"ev_full_700","has_more":true,"total_pages":5},"partial_observations":[{"obs":1},{"obs":2}],"limitations":["partial scan"]}`
+	d.store.start(toolEvent{ID: "c700", Tool: "inspect_analysis_view", Args: map[string]any{"path": "/bin/ls"}}, fixedNow.Add(-2*time.Second))
+	d.store.end(toolEvent{ID: "c700", Tool: "inspect_analysis_view", Result: textResult(compact)}, fixedNow)
+
+	o := newTestOverlay(t, d, tabInvestigation, 30)
+	list := screen(o, 120)
+	for _, want := range []string{"inspect_analysis_view", "partial 2", "5p+"} {
+		if !strings.Contains(list, want) {
+			t.Errorf("list lacks %q:\n%s", want, list)
+		}
+	}
+
+	press(t, o, kEnter)
+	detail := screen(o, 120)
+	for _, want := range []string{"Retained Evidence & Paging", "evidence_id: ev_full_700", "more pages available (5 total pages)", "partial observations: 2 retained"} {
+		if !strings.Contains(detail, want) {
+			t.Errorf("detail lacks %q:\n%s", want, detail)
+		}
 	}
 }

@@ -39,7 +39,7 @@ func TestHeaderWithProviders(t *testing.T) {
 	d, _ := newTestDashboard(t)
 	lines := headerLines(d.model(), 100)
 	got := plainLines(lines)
-	for _, want := range []string{"REA 6.8.0", "229 tools", "Hopper ○", "Ghidra ○", "IDA ○", "JADX ○", "Kuna ○", "not configured"} {
+	for _, want := range []string{"REA 7.0.0", "274 tools", "Hopper ○", "Ghidra ○", "IDA ○", "JADX ○", "Kuna ○", "not configured"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("header lacks %q:\n%s", want, got)
 		}
@@ -75,7 +75,7 @@ func TestHeaderWithProviders(t *testing.T) {
 		t.Fatalf("failed: %q", got)
 	}
 	// The version still shows when only the payload is known.
-	if got := plainLines(headerLines(d.model(), 100)); !strings.Contains(got, "REA 6.8.0") {
+	if got := plainLines(headerLines(d.model(), 100)); !strings.Contains(got, "REA 7.0.0") {
 		t.Fatalf("version lost: %q", got)
 	}
 }
@@ -209,5 +209,22 @@ func TestRenderResultLines(t *testing.T) {
 				t.Errorf("width %d: %q", w, stripANSI(l))
 			}
 		}
+	}
+}
+
+func TestRenderResultCompactEvidenceAndPaging(t *testing.T) {
+	ms := int64(850)
+	compactJSON := `{"evidence_id":"ev_view_1","normalized_result":{"parent_evidence_id":"ev_parent_9","has_more":true,"total_pages":3},"partial_observations":[{"k":"v"}],"limitations":["budget"]}`
+	result := sdk.ToolRenderResult{Content: []map[string]any{{"type": "text", "text": compactJSON}}}
+	lines := renderResult(result, sdk.ToolRenderResultOptions{}, sdk.ToolRenderContext{DurationMs: &ms}, 120)
+	got := stripANSI(lines[0])
+	for _, want := range []string{"✓ ok", "1 partial observation", "more (3 pages)", "850ms"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("compact card line %q lacks %q", got, want)
+		}
+	}
+	expanded := plainLines(renderResult(result, sdk.ToolRenderResultOptions{Expanded: true}, sdk.ToolRenderContext{}, 120))
+	if !strings.Contains(expanded, "evidence_id: ev_parent_9") {
+		t.Fatalf("expanded card lacks parent evidence_id:\n%s", expanded)
 	}
 }

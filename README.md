@@ -1,6 +1,6 @@
 # pig-rea
 
-The REA harness: [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) (`rea-agents` `6.8.0`, MIT License) and a pinned Node.js runtime packaged as a single fused [PiG](https://github.com/MichaelKinsy/PiG) (`v0.9.0`) Piglet.
+The REA harness: [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) (`rea-agents` `7.0.0`, MIT License) and a pinned Node.js runtime packaged as a single fused [PiG](https://github.com/MichaelKinsy/PiG) (`v0.9.0`) Piglet.
 
 ## What It Ships
 

@@ -20,7 +20,7 @@ import (
 func payload(t *testing.T) (dir string, servers []any) {
 	t.Helper()
 	dir = t.TempDir()
-	meta := `{"target":"linux/amd64","rea":{"package":"rea-agents","version":"6.8.0","tag":"rea-agents-6.8.0"},"node":{"version":"24.22.2"},"treeSha256":"abc123","files":3,"bytes":9}`
+	meta := `{"target":"linux/amd64","rea":{"package":"rea-agents","version":"7.0.0","tag":"rea-agents-7.0.0"},"node":{"version":"24.22.2"},"treeSha256":"abc123","files":3,"bytes":9}`
 	if err := os.WriteFile(filepath.Join(dir, "payload.json"), []byte(meta), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func TestHeaderShowsVersionAndProvidersOnceTheServerRegisters(t *testing.T) {
 	h.Fire("mcp_servers_change", map[string]any{"servers": servers})
 	eventually(t, "provider row", func() bool {
 		got := lastLines(h, "ui.setHeader")
-		return strings.Contains(got, "REA") && strings.Contains(got, "6.8.0") && strings.Contains(got, "Ghidra")
+		return strings.Contains(got, "REA") && strings.Contains(got, "7.0.0") && strings.Contains(got, "Ghidra")
 	})
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
@@ -129,7 +129,7 @@ func TestDoctorRunsOncePerRegistration(t *testing.T) {
 	h := startWithServers(t, readashboard.WithRunner(fake.run), HostOptions{}, servers)
 	eventually(t, "provider row", func() bool {
 		got := lastLines(h, "ui.setHeader")
-		return strings.Contains(got, "6.8.0") && strings.Contains(got, "Hopper")
+		return strings.Contains(got, "7.0.0") && strings.Contains(got, "Hopper")
 	})
 	// A session_start does not run the doctor again for the same registration.
 	h.Fire("session_start", map[string]any{"reason": "startup"})
@@ -162,7 +162,7 @@ func TestNoUIDrawsNothing(t *testing.T) {
 		t.Fatalf("notes=%v custom=%d", notes, len(h.CallsTo("ui.custom")))
 	}
 	msg, _ := notes[0].Args["message"].(string)
-	if !strings.HasPrefix(msg, "REA 6.8.0") || !strings.Contains(msg, "providers: 0 ready, 0 failing, 5 not configured") || !strings.Contains(msg, "calls: 1 (0 ok, 0 error, 1 running)") || strings.Contains(msg, "\n") {
+	if !strings.HasPrefix(msg, "REA 7.0.0") || !strings.Contains(msg, "providers: 0 ready, 0 failing, 5 not configured") || !strings.Contains(msg, "calls: 1 (0 ok, 0 error, 1 running)") || strings.Contains(msg, "\n") {
 		t.Fatalf("summary = %q", msg)
 	}
 }
@@ -263,10 +263,10 @@ func TestSessionStartRebuildsTheTimelineFromPersistedEntries(t *testing.T) {
 func TestBeforeAgentStartAppendsTheIdentitySection(t *testing.T) {
 	_, servers := payload(t)
 	h := startWithServers(t, readashboard.WithRunner((&fakeREA{}).run), HostOptions{}, servers)
-	eventually(t, "server", func() bool { return strings.Contains(lastLines(h, "ui.setHeader"), "6.8.0") })
+	eventually(t, "server", func() bool { return strings.Contains(lastLines(h, "ui.setHeader"), "7.0.0") })
 	event := map[string]any{"prompt": "hi", "systemPromptOptions": map[string]any{"sections": map[string]any{"existing": "keep me"}, "cwd": "/x"}}
 	got := string(h.Fire("before_agent_start", event))
-	for _, want := range []string{"rea_harness", "REA harness", "6.8.0", `MCP server \"rea\"`, "mcp__rea__", "existing", "keep me"} {
+	for _, want := range []string{"rea_harness", "REA harness", "7.0.0", `MCP server \"rea\"`, "mcp__rea__", "existing", "keep me"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("result lacks %q:\n%s", want, got)
 		}

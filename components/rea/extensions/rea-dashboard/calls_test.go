@@ -281,3 +281,46 @@ func TestToolPrefixHelpers(t *testing.T) {
 		t.Fatal("toolLabel")
 	}
 }
+
+func TestSummarizeResultCompactEvidenceAndPaging(t *testing.T) {
+	// REA 7.0.0 compact answer with parent_evidence_id, pagination, and partial_observations.
+	compact := map[string]any{
+		"structuredContent": map[string]any{
+			"evidence_id": "ev_view_001",
+			"normalized_result": map[string]any{
+				"parent_evidence_id": "ev_parent_700",
+				"has_more":           true,
+				"total_pages":        4,
+				"next_offset":        32,
+			},
+			"partial_observations": []any{
+				map[string]any{"kind": "symbol", "name": "main"},
+				map[string]any{"kind": "symbol", "name": "init"},
+			},
+			"limitations": []any{"Budget reached"},
+		},
+	}
+	sum := summarizeResult(compact)
+	if sum.EvidenceID != "ev_parent_700" {
+		t.Fatalf("EvidenceID = %q, want ev_parent_700", sum.EvidenceID)
+	}
+	if !sum.HasMore || sum.PageCount != 4 || sum.PartialCount != 2 {
+		t.Fatalf("paging/partial = %+v", sum)
+	}
+
+	// Persisting and restoring a call preserves REA 7.0.0 evidence/paging metadata.
+	s := newStore()
+	s.start(toolEvent{ID: "p1", Tool: "inspect_analysis_view", Args: map[string]any{"path": "/bin/ls"}}, fixedNow)
+	entry := s.end(toolEvent{ID: "p1", Tool: "inspect_analysis_view", Result: compact}, fixedNow.Add(time.Second))
+	restored := entry.call()
+	if restored.EvidenceID != "ev_parent_700" || !restored.HasMore || restored.PageCount != 4 || restored.PartialCount != 2 {
+		t.Fatalf("restored = %+v", restored)
+	}
+
+	// Failed call with partial_observations inside error.details.
+	failed := textResult(`{"error":{"message":"timeout","details":{"partial_observations":[{"a":1},{"a":2},{"a":3}]}},"evidence_id":"ev_fail_1"}`)
+	fsum := summarizeResult(failed)
+	if fsum.Error != "timeout" || fsum.EvidenceID != "ev_fail_1" || fsum.PartialCount != 3 {
+		t.Fatalf("failed partial = %+v", fsum)
+	}
+}

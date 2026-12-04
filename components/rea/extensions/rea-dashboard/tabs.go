@@ -124,12 +124,30 @@ func (o *overlay) callDetail(m model, w int) view {
 			v.add(seg{fmt.Sprintf("  … %d more not kept", c.Limitations-len(c.LimitationSample)), styDim})
 		}
 	}
+	if c.EvidenceID != "" || c.HasMore || c.PartialCount > 0 || c.PageCount > 0 {
+		v.blank()
+		v.add(seg{"Retained Evidence & Paging", styBold})
+		if c.EvidenceID != "" {
+			v.wrapped("  evidence_id: ", c.EvidenceID, styCyan, w)
+		}
+		if c.HasMore {
+			if c.PageCount > 0 {
+				v.add(seg{fmt.Sprintf("  paging: more pages available (%d total pages)", c.PageCount), styCyan})
+			} else {
+				v.add(seg{"  paging: more pages available", styCyan})
+			}
+		} else if c.PageCount > 0 {
+			v.add(seg{fmt.Sprintf("  paging: %d pages", c.PageCount), styDim})
+		}
+		if c.PartialCount > 0 {
+			v.add(seg{fmt.Sprintf("  partial observations: %d retained", c.PartialCount), styYellow})
+		}
+	}
 	if c.Error != "" {
 		v.blank()
 		v.add(seg{"Error", styRed})
 		v.wrapped("  ", c.Error, "", w)
 	}
-	v.blank()
 	for _, f := range [][2]string{{"Target", c.Target}, {"Arguments", c.Args}, {"Call id", c.ID}} {
 		if f[1] != "" {
 			v.add(seg{f[0], styDim})

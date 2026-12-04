@@ -8,7 +8,7 @@ members of the [`pig-rea`](../../piglets/pig-rea/README.md) harness:
   `rea setup --client pi` does: `{"type":"stdio","command":<node>,"args":[<rea.mjs>,"mcp"]}`, with the embedded Node in
   front of `rea.mjs` instead of the `node` on PATH. No environment, exposure or description is set. The one addition is the
   tool deadline: Pi's config has no such field, and PiG's default (60 s) cancels REA's longer analyses, so the payload
-  records the `tool_timeout_sec` REA's own `rea setup` writes for clients that have one (450 s for 6.8.0, from
+  records the `tool_timeout_sec` REA's own `rea setup` writes for clients that have one (450 s for 7.0.0, from
   `rea setup --client codex` at payload build) and the member registers with it. `/rea-runtime status`,
   `/rea-runtime verify` (every unpacked file against the embedded archive) and `/rea-runtime gc` (old versions).
 - **`rea-dashboard`** is the UI; see [its README](extensions/rea-dashboard/README.md). It only observes: it never sets REA's
@@ -51,7 +51,7 @@ The Package also carries the Piglet's three skills ([`skills/`](skills/)). Two a
   skill tells the agent how to run a private mitmproxy for one process (its own certificate authority, given to the
   app through its environment, never added to the system trust store), what such a capture cannot see, and how to keep
   what was observed apart from what was inferred. Its capture commands, the trust variables it lists as tried, REA's
-  size budget and views, and the reads that locate a value were run with mitmproxy 12.3.1 and REA 6.8.0 on
+  size budget and views, and the reads that locate a value were run with mitmproxy 12.3.1 and REA 7.0.0 on
   darwin/arm64.
 
 The third is REA's own skill, as `pigpen-reverse-engineer-anything`, which `npm run payload:rea -- --sync-skill` writes

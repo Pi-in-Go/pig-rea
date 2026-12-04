@@ -44,6 +44,10 @@ type call struct {
 	Limitations      int
 	EvidenceSample   []string
 	LimitationSample []string
+	EvidenceID       string // primary or parent retained evidence ID for paging/reuse
+	HasMore          bool   // result is paged or truncated and has more records available
+	PageCount        int    // total pages or next_offset indicator when > 0
+	PartialCount     int    // partial observations retained (e.g. from failed/budgeted calls)
 	Error            string
 }
 
@@ -70,6 +74,10 @@ type callEntry struct {
 	Limitations      *int     `json:"limitations,omitempty"`
 	EvidenceSample   []string `json:"evidenceSample,omitempty"`
 	LimitationSample []string `json:"limitationSample,omitempty"`
+	EvidenceID       string   `json:"evidenceId,omitempty"`
+	HasMore          bool     `json:"hasMore,omitempty"`
+	PageCount        int      `json:"pageCount,omitempty"`
+	PartialCount     int      `json:"partialCount,omitempty"`
 	Error            string   `json:"error,omitempty"`
 }
 
@@ -87,6 +95,8 @@ func (c call) entry() callEntry {
 		Args: short(c.Args, maxArgsLen), Target: short(c.Target, maxTargetLen),
 		OK: c.Status == statusOK, DurationMs: c.Duration.Milliseconds(),
 		EvidenceSample: c.EvidenceSample, LimitationSample: c.LimitationSample,
+		EvidenceID: short(c.EvidenceID, maxSampleLen), HasMore: c.HasMore,
+		PageCount: c.PageCount, PartialCount: c.PartialCount,
 		Error: short(c.Error, maxErrorLen),
 	}
 	if !c.Started.IsZero() {
@@ -103,7 +113,9 @@ func (e callEntry) call() call {
 	c := call{
 		ID: e.ID, Parent: e.Parent, Tool: e.Tool, Args: e.Args, Target: e.Target,
 		Status: statusError, Duration: time.Duration(e.DurationMs) * time.Millisecond, Restored: true,
-		EvidenceSample: e.EvidenceSample, LimitationSample: e.LimitationSample, Error: e.Error,
+		EvidenceSample: e.EvidenceSample, LimitationSample: e.LimitationSample,
+		EvidenceID: e.EvidenceID, HasMore: e.HasMore, PageCount: e.PageCount, PartialCount: e.PartialCount,
+		Error: e.Error,
 	}
 	if e.OK {
 		c.Status = statusOK
@@ -219,6 +231,7 @@ func (s *store) end(ev toolEvent, now time.Time) callEntry {
 	sum := summarizeResult(ev.Result)
 	c.Counted, c.Evidence, c.Limitations = sum.Counted, sum.Evidence, sum.Limitations
 	c.EvidenceSample, c.LimitationSample = sum.EvidenceSample, sum.LimitationSample
+	c.EvidenceID, c.HasMore, c.PageCount, c.PartialCount = sum.EvidenceID, sum.HasMore, sum.PageCount, sum.PartialCount
 	c.Error = ""
 	if c.Status == statusError {
 		c.Error = sum.Error
@@ -403,6 +416,10 @@ type resultSummary struct {
 	Limitations      int
 	EvidenceSample   []string
 	LimitationSample []string
+	EvidenceID       string
+	HasMore          bool
+	PageCount        int
+	PartialCount     int
 	Error            string
 }
 
@@ -457,7 +474,111 @@ func summarizeResult(result any) resultSummary {
 			sum.LimitationSample = appendSample(nil, v)
 		}
 	}
+	extractEvidenceMeta(doc, &sum)
 	return sum
+}
+
+// extractEvidenceMeta reads REA 7.0.0 compact-answer and evidence-paging metadata
+// (evidence_id / parent_evidence_id, has_more / next_offset / truncated, page counts,
+// and partial_observations) from a tool result document.
+func extractEvidenceMeta(doc map[string]any, sum *resultSummary) {
+	if sum.EvidenceID == "" {
+		sum.EvidenceID = short(firstString(doc, "parent_evidence_id", "evidence_id"), maxSampleLen)
+	}
+	if norm, ok := doc["normalized_result"].(map[string]any); ok {
+		if pid := firstString(norm, "parent_evidence_id", "evidence_id"); pid != "" {
+			if sum.EvidenceID == "" || firstString(norm, "parent_evidence_id") != "" {
+				sum.EvidenceID = short(pid, maxSampleLen)
+			}
+		}
+		extractPagingFields(norm, sum)
+	}
+	extractPagingFields(doc, sum)
+	if po := doc["partial_observations"]; po != nil {
+		sum.PartialCount = countItems(po)
+	} else if norm, ok := doc["normalized_result"].(map[string]any); ok && norm["partial_observations"] != nil {
+		sum.PartialCount = countItems(norm["partial_observations"])
+	} else if errObj, ok := doc["error"].(map[string]any); ok {
+		if po := errObj["partial_observations"]; po != nil {
+			sum.PartialCount = countItems(po)
+		} else if det, ok := errObj["details"].(map[string]any); ok && det["partial_observations"] != nil {
+			sum.PartialCount = countItems(det["partial_observations"])
+		}
+	}
+}
+
+func extractPagingFields(m map[string]any, sum *resultSummary) {
+	if b, ok := m["has_more"].(bool); ok && b {
+		sum.HasMore = true
+	}
+	if b, ok := m["truncated"].(bool); ok && b {
+		sum.HasMore = true
+	}
+	if b, ok := m["page_truncated"].(bool); ok && b {
+		sum.HasMore = true
+	}
+	if off, ok := jsonInt(m["next_offset"]); ok && off > 0 {
+		sum.HasMore = true
+	}
+	if sum.PageCount == 0 {
+		if p, ok := jsonInt(m["total_pages"]); ok && p > 0 {
+			sum.PageCount = p
+		} else if p, ok := jsonInt(m["page_count"]); ok && p > 0 {
+			sum.PageCount = p
+		}
+	}
+	for _, subKey := range []string{"page", "pagination", "coverage"} {
+		if sub, ok := m[subKey].(map[string]any); ok {
+			if b, ok := sub["has_more"].(bool); ok && b {
+				sum.HasMore = true
+			}
+			if b, ok := sub["truncated"].(bool); ok && b {
+				sum.HasMore = true
+			}
+			if off, ok := jsonInt(sub["next_offset"]); ok && off > 0 {
+				sum.HasMore = true
+			}
+			if sum.PageCount == 0 {
+				if p, ok := jsonInt(sub["total_pages"]); ok && p > 0 {
+					sum.PageCount = p
+				} else if p, ok := jsonInt(sub["page_count"]); ok && p > 0 {
+					sum.PageCount = p
+				}
+			}
+		}
+	}
+}
+
+func jsonInt(v any) (int, bool) {
+	switch n := v.(type) {
+	case float64:
+		return int(n), true
+	case int:
+		return n, true
+	case int64:
+		return int(n), true
+	}
+	return 0, false
+}
+
+func countItems(v any) int {
+	switch x := v.(type) {
+	case []any:
+		return len(x)
+	case map[string]any:
+		if len(x) > 0 {
+			return len(x)
+		}
+	case float64:
+		return int(x)
+	case int:
+		return x
+	case bool:
+		if x {
+			return 1
+		}
+	}
+	return 0
 }
 
 func appendSample(samples []string, s string) []string {

@@ -68,8 +68,8 @@ var testServer = reaServer{
 
 func init() {
 	testServer.Payload.Rea.Package = "rea-agents"
-	testServer.Payload.Rea.Version = "6.8.0"
-	testServer.Payload.Rea.Tag = "rea-agents-6.8.0"
+	testServer.Payload.Rea.Version = "7.0.0"
+	testServer.Payload.Rea.Tag = "rea-agents-7.0.0"
 	testServer.Payload.Node.Version = "24.22.2"
 }
 
