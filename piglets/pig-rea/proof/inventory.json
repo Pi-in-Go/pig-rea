@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "upstream": {
+    "name": "rea-agents",
+    "version": "7.0.0",
+    "repoUrl": "https://github.com/morluto/rea",
+    "commit": "fc6867c5145d81031fe7637a56b75e4b720f20c9",
+    "extractedAt": "2026-12-05",
+    "extractor": "pig-rea-piglet-audit"
+  },
+  "items": [
+    {
+      "id": "runtime:payload_unpack_verify_gc",
+      "category": "runtime",
+      "name": "payload_unpack_verify_gc",
+      "description": "Content-addressed atomic unpack, sha256/tree-digest verification, and stale-dir GC for the embedded rea-agents + pinned Node payload",
+      "upstreamRef": "components/rea/extensions/rea/unpack.go",
+      "required": true,
+      "tags": [
+        "runtime"
+      ]
+    },
+    {
+      "id": "mcp:rea_server_registration",
+      "category": "mcp",
+      "name": "rea_server_registration",
+      "description": "Registers the rea stdio MCP server using the unpacked embedded Node and rea.mjs with REA analysis deadline",
+      "upstreamRef": "components/rea/extensions/rea/extension.go",
+      "required": true,
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "id": "cmd:rea_runtime",
+      "category": "command",
+      "name": "/rea-runtime",
+      "description": "Manage embedded REA runtime payload via /rea-runtime [status|verify|gc]",
+      "upstreamRef": "components/rea/extensions/rea/extension.go",
+      "required": true,
+      "tags": [
+        "command"
+      ]
+    },
+    {
+      "id": "skill:embedded_skills_unpack",
+      "category": "skill",
+      "name": "embedded_skills_unpack",
+      "description": "Unpacks bundled skill trees (pigpen-reverse-engineer-anything, pigpen-derive-a-harness, pigpen-audit-app-traffic) to disk and informs the model of their paths",
+      "upstreamRef": "components/rea/extensions/rea/skills.go",
+      "required": true,
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "ui:dashboard_header",
+      "category": "ui",
+      "name": "dashboard_header",
+      "description": "TUI header displaying REA mark, version, tool count, and live provider availability status row",
+      "upstreamRef": "components/rea/extensions/rea-dashboard/header.go",
+      "required": true,
+      "tags": [
+        "tui"
+      ]
+    },
+    {
+      "id": "ui:dashboard_widget",
+      "category": "ui",
+      "name": "dashboard_widget",
+      "description": "Live investigation widget showing running and recent REA tool calls with elapsed time and evidence counts",
+      "upstreamRef": "components/rea/extensions/rea-dashboard/widget.go",
+      "required": true,
+      "tags": [
+        "tui"
+      ]
+    },
+    {
+      "id": "ui:dashboard_overlay",
+      "category": "ui",
+      "name": "dashboard_overlay",
+      "description": "Full-screen keyboard and mouse driven /rea overlay with Investigation, Targets, Providers, and About tabs",
+      "upstreamRef": "components/rea/extensions/rea-dashboard/overlay.go",
+      "required": true,
+      "tags": [
+        "tui"
+      ]
+    },
+    {
+      "id": "ui:tool_cards",
+      "category": "ui",
+      "name": "tool_cards",
+      "description": "Compact tool call and result card renderers for mcp__rea__* calls with evidence/limitation summaries and paging metadata",
+      "upstreamRef": "components/rea/extensions/rea-dashboard/cards.go",
+      "required": true,
+      "tags": [
+        "tui"
+      ]
+    },
+    {
+      "id": "runtime:doctor_and_inspect_exec",
+      "category": "runtime",
+      "name": "doctor_and_inspect_exec",
+      "description": "Stateless one-shot execution of embedded Node + rea.mjs for `doctor --json` provider diagnostics and `inspect-artifact --json` quick inspection",
+      "upstreamRef": "components/rea/extensions/rea-dashboard/exec.go",
+      "required": true,
+      "tags": [
+        "doctor"
+      ]
+    },
+    {
+      "id": "session:call_timeline_persistence",
+      "category": "session",
+      "name": "call_timeline_persistence",
+      "description": "Tracks mcp__rea__* tool_execution_* events, persists bounded rea.call session entries, reconciles orphan calls, and restores branch timelines",
+      "upstreamRef": "components/rea/extensions/rea-dashboard/calls.go",
+      "required": true,
+      "tags": [
+        "session"
+      ]
+    },
+    {
+      "id": "prompt:rea_identity",
+      "category": "prompt",
+      "name": "rea_identity",
+      "description": "Appends the REA harness identity paragraph and unpacked skill file locations on before_agent_start",
+      "upstreamRef": "components/rea/extensions/rea-dashboard/extension.go",
+      "required": true,
+      "tags": [
+        "prompt"
+      ]
+    }
+  ]
+}

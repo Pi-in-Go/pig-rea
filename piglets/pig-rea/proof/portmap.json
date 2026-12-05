@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "agent": "pig-rea",
+  "inventoryFile": "inventory.json",
+  "entries": [
+    {
+      "id": "runtime:payload_unpack_verify_gc",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea/unpack.go",
+          "symbol": "ensureUnpacked"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack.go",
+          "symbol": "verify"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack.go",
+          "symbol": "gc"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestUnpackWritesPayloadOnceAndReusesIt"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestUnpackReplacesDirectoryWithoutSentinel"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestUnpackRejectsEntriesOutsideTheDirectory"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestUnpackRejectsLinks"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestUnpackChecksArchiveDigest"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestVerifyReportsChangedMissingAndExtraFiles"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestVerifyChecksRecordedTreeDigest"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestGCKeepsCurrentAndFreshStaging"
+        }
+      ]
+    },
+    {
+      "id": "mcp:rea_server_registration",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea/extension.go",
+          "symbol": "prepare"
+        },
+        {
+          "file": "components/rea/extensions/rea/extension.go",
+          "symbol": "serverConfig"
+        }
+      ],
+      "proofCases": [
+        "e2e/pig-rea-boot-and-identity"
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestPrepareRegistersTheUnpackedPayload"
+        },
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestPrepareReportsMissingPayload"
+        }
+      ]
+    },
+    {
+      "id": "cmd:rea_runtime",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea/extension.go",
+          "symbol": "command"
+        },
+        {
+          "file": "components/rea/extensions/rea/extension.go",
+          "symbol": "run"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea/unpack_test.go",
+          "symbol": "TestRunRejectsUnknownAction"
+        }
+      ]
+    },
+    {
+      "id": "skill:embedded_skills_unpack",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea/skills.go",
+          "symbol": "ensureSkills"
+        },
+        {
+          "file": "components/rea/extensions/rea/skills.go",
+          "symbol": "skillsParagraph"
+        },
+        {
+          "file": "components/rea/extensions/rea/skills.go",
+          "symbol": "gcSkills"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea/skills_test.go",
+          "symbol": "TestEnsureSkillsUnpacksOncePerContent"
+        },
+        {
+          "file": "components/rea/extensions/rea/skills_test.go",
+          "symbol": "TestEnsureSkillsWithoutSkillsAndBadNames"
+        },
+        {
+          "file": "components/rea/extensions/rea/skills_test.go",
+          "symbol": "TestSkillsParagraphNamesTheFiles"
+        }
+      ]
+    },
+    {
+      "id": "ui:dashboard_header",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/header.go",
+          "symbol": "headerLines"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/header.go",
+          "symbol": "providerRow"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/views_test.go",
+          "symbol": "TestHeaderWithServerAbsent"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/views_test.go",
+          "symbol": "TestHeaderWithProviders"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/views_test.go",
+          "symbol": "TestHeaderFitsNarrowWidths"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestHeaderTitleAndNoServer"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestHeaderShowsVersionAndProvidersOnceTheServerRegisters"
+        }
+      ]
+    },
+    {
+      "id": "ui:dashboard_widget",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/widget.go",
+          "symbol": "widgetLines"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/widget.go",
+          "symbol": "callLine"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/views_test.go",
+          "symbol": "TestWidgetHiddenWithoutCallsAndLimitedToFiveLines"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/views_test.go",
+          "symbol": "TestWidgetLineContent"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestToolEventsFeedTheWidgetAndPersistEntries"
+        }
+      ]
+    },
+    {
+      "id": "ui:dashboard_overlay",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay.go",
+          "symbol": "Render"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay.go",
+          "symbol": "HandleInput"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay.go",
+          "symbol": "HandleMouse"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay_test.go",
+          "symbol": "TestOverlayTabsAndInvestigationDetail"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay_test.go",
+          "symbol": "TestOverlayKeysSwitchTabsAndClose"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay_test.go",
+          "symbol": "TestOverlayTargetsActions"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay_test.go",
+          "symbol": "TestOverlayProvidersAndAbout"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay_test.go",
+          "symbol": "TestOverlayDoesNotPassControlSequencesThrough"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay_test.go",
+          "symbol": "TestOverlayRendersAtNarrowSizes"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/overlay_test.go",
+          "symbol": "TestOverlayMouse"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestOverlayCommandOpensAFullScreenOverlay"
+        }
+      ]
+    },
+    {
+      "id": "ui:tool_cards",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/cards.go",
+          "symbol": "resolveRenderers"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/cards.go",
+          "symbol": "renderCall"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/cards.go",
+          "symbol": "renderResult"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/views_test.go",
+          "symbol": "TestToolRendererResolver"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/views_test.go",
+          "symbol": "TestRenderResultLines"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/views_test.go",
+          "symbol": "TestRenderResultCompactEvidenceAndPaging"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestDirectREAToolCardsAndOtherToolsLeftToPiG"
+        }
+      ]
+    },
+    {
+      "id": "runtime:doctor_and_inspect_exec",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/exec.go",
+          "symbol": "execREA"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/exec.go",
+          "symbol": "runDoctor"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/exec.go",
+          "symbol": "runInspect"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/doctor.go",
+          "symbol": "parseDoctor"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/exec_test.go",
+          "symbol": "TestExecREARunsOneShotWithTheProcessEnvironment"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/exec_test.go",
+          "symbol": "TestExecREACapsOutputAndStopsTheProcess"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/exec_test.go",
+          "symbol": "TestRunInspectRefusesNonPaths"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/exec_test.go",
+          "symbol": "TestFormatInspect"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/doctor_test.go",
+          "symbol": "TestParseRealDoctorSample"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/doctor_test.go",
+          "symbol": "TestParseDoctorStates"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/doctor_test.go",
+          "symbol": "TestRunDoctorUsesReportDespiteExitStatus"
+        }
+      ]
+    },
+    {
+      "id": "session:call_timeline_persistence",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/calls.go",
+          "symbol": "decodeToolEvent"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/calls.go",
+          "symbol": "reconcileRunning"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/calls.go",
+          "symbol": "restore"
+        }
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/calls_test.go",
+          "symbol": "TestDecodeToolEventOnlyREA"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/calls_test.go",
+          "symbol": "TestStoreStartUpdateEnd"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/calls_test.go",
+          "symbol": "TestRestoreRebuildsTimelineFromEntries"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/calls_test.go",
+          "symbol": "TestRestoreFiltersByBranchAndKeepsRunningCalls"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestSessionStartRebuildsTheTimelineFromPersistedEntries"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestAgentEndReconcilesOrphanRunningCalls"
+        }
+      ]
+    },
+    {
+      "id": "prompt:rea_identity",
+      "status": "PORTED",
+      "code": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/extension.go",
+          "symbol": "identityParagraph"
+        }
+      ],
+      "proofCases": [
+        "e2e/pig-rea-boot-and-identity"
+      ],
+      "unitTests": [
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestBeforeAgentStartAppendsTheIdentitySection"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/host_test.go",
+          "symbol": "TestLoadRegistersTheSurfaces"
+        }
+      ]
+    }
+  ]
+}
