@@ -5,6 +5,7 @@ name: pig-rea-sealed
 description: "The REA harness, sealed: REA only, refuses overlays, -e, mcp.json and installs."
 release:
   version: 0.1.0
+  changelog: ./CHANGELOG.md
 extends:
   source: local:../pig-rea/piglet.yaml
 build:

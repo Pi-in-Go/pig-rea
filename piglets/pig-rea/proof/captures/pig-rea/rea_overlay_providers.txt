@@ -1,0 +1,40 @@
+┌ REA ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Investigation  Targets  Providers  About                                                                             │
+│──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────│
+│1 other doctor check(s) fail: registrations of other clients and the skill; not shown here.                           │
+│ ○ Hopper    not configured                                                                                           │
+│ ○ Ghidra    not configured                                                                                           │
+│ ○ IDA       not configured                                                                                           │
+│ ○ JADX      not configured                                                                                           │
+│ ○ Kuna      not configured                                                                                           │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│Tab/←→ tabs · ↑↓ select · Enter open · r recheck · q close                                                            │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘

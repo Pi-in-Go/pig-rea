@@ -1,0 +1,40 @@
+ codemode
+ const ts = await searchTools("inspect_artifact", {namespace:"mcp__rea"});
+ text(ts);
+
+ [{"name":"mcp__rea__inspect_artifact","description":"Inventory an archive, app package, directory, firmware container
+ or supported packaged executable without running it: the path given, else the open target. A directory's subject is
+ its content-addressed root digest; a walk a limit stops is partial and has none. Returns nested content-addressed
+ inventory Evidence with integrity observations, unexplored branches and next probes. Default complete returns the full
+ graph; detail summary retains it for inspect_analysis_view kind inventory using parent_evidence_id, exact paths/IDs,
+ ... (182 more lines, ctrl+o to expand)
+
+ Took 0.3s
+
+
+
+ codemode
+ text(await tools.mcp__rea__inspect_artifact({path:"/private/tmp/fleet-parity/pig-rea/work/notes.txt"}));
+
+ ✗ mcp__rea__inspect_artifact {"path":"/private/tmp/fleet-parity/pig-rea/work/notes.txt"} 570ms
+
+ {"content":[{"type":"text","text":"{\"error\":{\"code\":\"target_unavailable\",\"category\":\"unsupported_target\",\"m
+ essage\":\"Cannot open artifact: unsupported binary format.\",\"retryable\":false,\"remediation\":{\"action\":\"Review
+ the reported file-format reason and select a supported, well-formed
+ target.\"},\"details\":{\"path\":\"/private/tmp/fleet-parity/pig-rea/work/notes.txt\",\"reason\":\"unsupported binary
+ format\",\"constraint\":\"file_format_rejected\"}}}"}],"isError":true}
+
+ Took 0.6s
+
+
+ REA’s inspect_artifact rejected notes.txt: target_unavailable / unsupported_target (“unsupported binary format”).
+ No artifact inventory was produced; REA marks the error non-retryable and recommends selecting a supported,
+ well-formed target.
+
+ ↳✗ inspect_artifact  /private/tmp/fleet-parity/pig-rea/work/notes.txt  567ms
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/private/tmp/fleet-parity/pig-rea/work
+↑12 ↓201 R29k W16k CH98.9% $0.045 (sub) 1.5%/1.1M (auto)                                            gpt-6.1-sol • medium
+REA 7.0.0

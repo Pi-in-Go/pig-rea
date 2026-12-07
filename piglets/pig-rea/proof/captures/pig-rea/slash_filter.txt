@@ -1,0 +1,40 @@
+
+ ◆ REA 7.0.0
+ providers: checking…
+
+
+ Unpacked REA 7.0.0 (Node 24.22.2, 11753 files) into
+ /tmp/fleet-parity/pig-rea/home-pig-rea/.pig/agent/rea/f8bbce484fd6de21 in 7.6 s. Later starts reuse it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/rea
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 🧩 rea          Open the REA dashboard: investigation timeline, targets, providers, about.
+  🧩 rea-runtime  REA payload: status, verify the unpacked copy against the Binary, or gc old versions.
+  ↻  reload       Reload keybindings, extensions, skills, prompts, themes, and context files
+/private/tmp/fleet-parity/pig-rea/work
+$0.000 (sub) 0.0%/1.1M (auto)                                                                       gpt-6.1-sol • medium
+REA 7.0.0

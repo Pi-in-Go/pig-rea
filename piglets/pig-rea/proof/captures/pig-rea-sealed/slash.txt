@@ -1,0 +1,40 @@
+
+ ◆ REA 7.0.0 · 274 tools
+ Hopper ○  Ghidra ○  IDA ○  JADX ○  Kuna ○
+ ✓ ready  ✗ failing  ○ not configured · /rea · alt+r
+
+
+ Unpacked REA 7.0.0 (Node 24.22.2, 11753 files) into
+ /tmp/fleet-parity/pig-rea/home-pig-rea-sealed/.pig/agent/rea/f8bbce484fd6de21 in 2.5 s. Later starts reuse it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ ✦  skill:         3 skills                                                                                           █
+  🎛  settings       Open settings menu                                                                                 █
+  ⬢  model          Model: github-copilot/gpt-6.1-sol                                                                  █
+  🌳 tree           Navigate session tree (switch branches)                                                            │
+  ⚡ thinking       Thinking: medium                                                                                   │
+  ⬢  scoped-models  Enable/disable models for Ctrl+P cycling                                                           │
+  📤 export         Export session (HTML default, or specify path: .html/.jsonl)                                       │
+  📥 import         Import a JSONL session, preserving its ID and working directory                                    │
+  ↗  share          Share session with an unlisted 30-day link                                                         │
+  🐛 bug            Export a bug report to attach to a PiG issue                                                       │
+/private/tmp/fleet-parity/pig-rea/work
+$0.000 (sub) 0.0%/1.1M (auto)                                                                       gpt-6.1-sol • medium
+REA 7.0.0

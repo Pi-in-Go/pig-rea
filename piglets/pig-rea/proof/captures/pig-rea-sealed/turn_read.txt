@@ -1,0 +1,40 @@
+
+ ◆ REA 7.0.0 · 274 tools
+ Hopper ○  Ghidra ○  IDA ○  JADX ○  Kuna ○
+ ✓ ready  ✗ failing  ○ not configured · /rea · alt+r
+
+
+ Unpacked REA 7.0.0 (Node 24.22.2, 11753 files) into
+ /tmp/fleet-parity/pig-rea/home-pig-rea-sealed/.pig/agent/rea/f8bbce484fd6de21 in 2.6 s. Later starts reuse it.
+
+
+ Read notes.txt and reply with its second line only.
+
+
+
+ read notes.txt:1-2
+
+
+ beta
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+/private/tmp/fleet-parity/pig-rea/work
+↑6 ↓31 R5.4k W69 CH97.9% $0.001 (sub) 0.3%/1.1M (auto)                                              gpt-6.1-sol • medium
+REA 7.0.0
