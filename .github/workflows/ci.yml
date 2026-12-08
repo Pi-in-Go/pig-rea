@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  PIG_COMMIT: '50547432fcddac13ed8d0c0300007b7d347ec3ba' # PiG feat/piglet-lock
+  PIG_COMMIT: 'e7186534c817a2fde1c085338335a1b5064af8c0' # PiG feat/piglet-lock
 
 jobs:
   verify:
@@ -41,7 +41,7 @@ jobs:
       - name: Check gofmt
         run: |
           set -euo pipefail
-          unformatted=$(gofmt -l components)
+          unformatted=$(gofmt -l components piglets)
           if [ -n "$unformatted" ]; then
             echo "Unformatted Go files:"
             echo "$unformatted"
@@ -57,6 +57,7 @@ jobs:
           use (
             $PWD/components/rea/extensions/rea
             $PWD/components/rea/extensions/rea-dashboard
+            $PWD/piglets/pig-rea/frontend
           )
           replace github.com/MichaelKinsy/PiG/extensions/sdk => $PWD/.pig-src/extensions/sdk
           EOF
@@ -66,6 +67,9 @@ jobs:
           GOWORK="$WORK_DIR/go.work" go -C components/rea/extensions/rea-dashboard vet ./...
           GOWORK="$WORK_DIR/go.work" GOOS=windows GOARCH=amd64 go -C components/rea/extensions/rea-dashboard vet ./...
           GOWORK="$WORK_DIR/go.work" go -C components/rea/extensions/rea-dashboard test -count=1 -race ./...
+          GOWORK="$WORK_DIR/go.work" go -C piglets/pig-rea/frontend vet ./...
+          GOWORK="$WORK_DIR/go.work" GOOS=windows GOARCH=amd64 go -C piglets/pig-rea/frontend vet ./...
+          GOWORK="$WORK_DIR/go.work" go -C piglets/pig-rea/frontend test -count=1 -race ./...
 
       - name: Build PiG
         run: |

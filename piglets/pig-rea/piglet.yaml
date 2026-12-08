@@ -42,6 +42,10 @@ discovery:
 strip:
   features: [extension-sdk-rust, extension-sdk-python, extension-sdk-lisp, self-update]
 
+slots:
+  frontend:
+    member: ./frontend
+
 settings:
   quietStartup: header
   startupNoticeStyle: framed
