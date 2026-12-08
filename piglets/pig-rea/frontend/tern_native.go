@@ -56,115 +56,7 @@ func (f reaNativeFrontend) Open(env fe.Env) (fe.Session, error) {
 	if env.Getenv == nil {
 		return nil, nil
 	}
-	sess, err := f.inner.Open(env)
-	if err != nil || sess == nil {
-		return sess, err
-	}
-	return &reaNativeSession{Session: sess}, nil
-}
-
-// reaNativeSession wraps pig-tern's session to preserve pig-rea's welcome card
-// when rea-dashboard installs its custom header via SetHeaderRenderer.
-// PiG's built-in header arrives with a Click area so pig-tern invokes
-// Brand.Welcome; when rea-dashboard replaces the header on the next frame, the
-// updated fe.Lines has Click == nil (and renders empty before the first doctor
-// tick), causing pig-tern's mainNodeFor to drop card[rea.welcome] in favor of a
-// hidden ansi node. Until the first transcript message arrives, we keep the
-// startup header node intact (re-attaching the original header lines/Click if
-// overwritten by an empty or REA-header update) so card[rea.welcome] stays
-// visible, matching how the terminal UI keeps its header until messages scroll.
-type reaNativeSession struct {
-	fe.Session
-	headerID      string
-	headerNode    fe.Lines
-	hasHeader     bool
-	hasTranscript bool
-}
-
-func (s *reaNativeSession) StructuredTranscript() fe.StructuredTranscriptOptions {
-	if st, ok := s.Session.(fe.StructuredTranscriptSession); ok {
-		return st.StructuredTranscript()
-	}
-	return fe.StructuredTranscriptOptions{}
-}
-
-func (s *reaNativeSession) Screen() (fe.Screen, bool) {
-	if sc, ok := s.Session.(fe.ScreenSession); ok {
-		return sc.Screen()
-	}
-	return fe.Screen{}, false
-}
-
-func (s *reaNativeSession) ProgramStatus(report string) {
-	if ps, ok := s.Session.(fe.ProgramStatusSession); ok {
-		ps.ProgramStatus(report)
-	}
-}
-
-func (s *reaNativeSession) Apply(frame fe.Frame) error {
-	if len(frame.Ops) == 0 {
-		return s.Session.Apply(frame)
-	}
-	var ops []fe.Op
-	copied := false
-	for i, op := range frame.Ops {
-		if op.Region != fe.RegionMain {
-			if copied {
-				ops = append(ops, op)
-			}
-			continue
-		}
-		switch op.Node.(type) {
-		case fe.MarkdownText, fe.AssistantTurn, fe.ToolCard, fe.Thinking:
-			s.hasTranscript = true
-		}
-		if op.Kind == fe.Insert {
-			if lines, ok := op.Node.(fe.Lines); ok && isPiGStartupHeader(lines) {
-				s.headerID = op.ID
-				s.headerNode = lines
-				s.hasHeader = true
-			}
-			if copied {
-				ops = append(ops, op)
-			}
-			continue
-		}
-		if s.hasHeader && !s.hasTranscript && op.ID == s.headerID {
-			if op.Kind == fe.Remove {
-				s.hasHeader = false
-				if copied {
-					ops = append(ops, op)
-				}
-				continue
-			}
-			if lines, ok := op.Node.(fe.Lines); ok && !isPiGStartupHeader(lines) {
-				if !copied {
-					ops = make([]fe.Op, 0, len(frame.Ops))
-					ops = append(ops, frame.Ops[:i]...)
-					copied = true
-				}
-				// Drop the update that would replace card[rea.welcome] with a
-				// blank/ANSI header node while the transcript is still empty.
-				continue
-			}
-		}
-		if copied {
-			ops = append(ops, op)
-		}
-	}
-	if copied {
-		frame.Ops = ops
-	}
-	return s.Session.Apply(frame)
-}
-
-func isPiGStartupHeader(lines fe.Lines) bool {
-	if lines.Click == nil || len(lines.Lines) == 0 {
-		return false
-	}
-	joined := tui.StripTerminalSequences(strings.Join(lines.Lines, "\n"))
-	return strings.Contains(joined, "ctrl+o") &&
-		(strings.Contains(joined, "interrupt") || strings.Contains(joined, "startup help"))
+	return f.inner.Open(env)
 }
 
 // reaWelcomeNode builds pig-rea's native Tern welcome card when PiG's startup
@@ -450,132 +342,24 @@ func isREACallsWidget(lines []string) bool {
 
 // reaOverlayMapper renders capturing overlays (including the /rea 4-tab
 // dashboard overlay from components/rea/extensions/rea-dashboard/overlay.go:128-181)
-// as a native Tern overlay sheet built from the overlay's parsed content (title,
-// tab bar, body rows, key hints) rather than wrapping the 160-column ASCII box
-// in a code block.
+// as a native Tern card with Confirm and Close buttons wired to PiG's overlay actions.
 func reaOverlayMapper(ctx ternfe.OverlayContext) (tern.Element, bool) {
 	if ctx.Overlay.NonCapturing {
 		return nil, false
 	}
-	parsed := parseREAOverlay(ctx.Overlay.Lines)
-	head := parsed.title
-	if head == "" {
-		head = "REA"
+	bodyLines := make([]string, 0, len(ctx.Overlay.Lines))
+	for _, raw := range ctx.Overlay.Lines {
+		bodyLines = append(bodyLines, tui.StripTerminalSequences(raw))
 	}
-
+	bodyText := strings.TrimSpace(strings.Join(bodyLines, "\n"))
 	var children []tern.Element
-	if len(parsed.tabs) > 0 {
-		tabs := make([]ui.Tab, 0, len(parsed.tabs))
-		for _, tb := range parsed.tabs {
-			tabs = append(tabs, ui.Tab{ID: tb.id, Label: ui.T(tb.label)})
-		}
-		children = append(children, ui.Tabs{
-			Common: ui.Common{
-				Key:  "tabs",
-				Role: "rea.overlay.tabs",
-				OnSelect: func(ev *tern.Select) {
-					if ctx.Click == nil {
-						return
-					}
-					for _, tb := range parsed.tabs {
-						if tb.id == ev.Item {
-							ctx.Click(tb.row, tb.col)
-							return
-						}
-					}
-				},
-			},
-			Items:   tabs,
-			Active:  parsed.activeTab,
-			Variant: ui.TabsUnderline,
+	if bodyText != "" {
+		children = append(children, ui.Code{
+			Common: ui.Common{Key: "body", Role: "rea.overlay.body"},
+			Lang:   "text",
+			Text:   bodyText,
 		})
 	}
-
-	if len(parsed.rows) > 0 {
-		hasSelectable := false
-		for _, r := range parsed.rows {
-			if r.selectable {
-				hasSelectable = true
-				break
-			}
-		}
-		if hasSelectable {
-			var items []tern.Element
-			selectedID := ""
-			rowByKey := make(map[string]reaOverlayRow, len(parsed.rows))
-			for i, r := range parsed.rows {
-				if !r.selectable {
-					children = append(children, ui.Text{
-						Common: ui.Common{Key: fmt.Sprintf("hdr.%d", i), Role: "rea.overlay.note"},
-						Spans:  []ui.Span{{T: r.text, S: "muted"}},
-					})
-					continue
-				}
-				key := fmt.Sprintf("r%d", i)
-				rowByKey[key] = r
-				if r.selected {
-					selectedID = fmt.Sprintf("layer.%s.list.%s", ctx.ID, key)
-				}
-				items = append(items, ui.Item{
-					Common: ui.Common{Key: key, Role: "rea.overlay.row"},
-					Label:  ui.T(r.text),
-				})
-			}
-			if len(items) > 0 {
-				children = append(children, ui.List{
-					CommonWithoutMax: ui.CommonWithoutMax{
-						Key:  "list",
-						Role: "rea.overlay.list",
-						OnSelect: func(ev *tern.Select) {
-							if ctx.Click == nil {
-								return
-							}
-							key := ev.Item
-							if idx := strings.LastIndexByte(key, '.'); idx >= 0 {
-								key = key[idx+1:]
-							}
-							if r, ok := rowByKey[key]; ok {
-								ctx.Click(r.lineIdx, r.col)
-							}
-						},
-						OnActivate: func(ev *tern.Activate) {
-							if ctx.Confirm != nil {
-								ctx.Confirm()
-							}
-						},
-					},
-					Selected: selectedID,
-					Max:      ui.MaxLines(14),
-					Children: items,
-				})
-			}
-		} else {
-			bodyRows := make([]tern.Element, 0, len(parsed.rows))
-			for i, r := range parsed.rows {
-				style := ""
-				if r.dim {
-					style = "muted"
-				}
-				bodyRows = append(bodyRows, ui.Text{
-					Common: ui.Common{Key: fmt.Sprintf("line.%d", i), Role: "rea.overlay.line"},
-					Spans:  []ui.Span{{T: r.text, S: style}},
-				})
-			}
-			children = append(children, ui.Col{
-				Common:   ui.Common{Key: "body", Role: "rea.overlay.body"},
-				Gap:      ui.GapXS,
-				Children: bodyRows,
-			})
-		}
-	}
-
-	if parsed.hint != "" {
-		children = append(children, ui.Text{
-			Common: ui.Common{Key: "hint", Role: "rea.overlay.hint"},
-			Spans:  []ui.Span{{T: parsed.hint, S: "dim"}},
-		})
-	}
-
 	var buttons []tern.Element
 	if ctx.Confirm != nil {
 		confirm := ctx.Confirm
@@ -601,209 +385,16 @@ func reaOverlayMapper(ctx ternfe.OverlayContext) (tern.Element, bool) {
 			Variant: ui.ButtonQuiet,
 		})
 	}
-	var foot tern.Element
 	if len(buttons) > 0 {
-		foot = ui.Row{
+		children = append(children, ui.Row{
 			Common:   ui.Common{Key: "actions", Role: "rea.overlay.actions"},
-			Gap:      ui.GapSM,
-			Justify:  ui.JustifyEnd,
 			Children: buttons,
-		}
+		})
 	}
-
-	return ui.Overlay{
+	return ui.Card{
 		Common:   ui.Common{Key: ctx.ID, Role: "rea.overlay"},
-		Anchor:   ui.AnchorCenter,
-		Size:     ui.SizeLG,
-		Modal:    true,
-		Head:     ui.T(head),
-		Foot:     foot,
 		Children: children,
 	}, true
-}
-
-type reaOverlayTab struct {
-	id    string
-	label string
-	row   int
-	col   int
-}
-
-type reaOverlayRow struct {
-	text       string
-	lineIdx    int
-	col        int
-	selected   bool
-	selectable bool
-	dim        bool
-}
-
-type reaOverlayParsed struct {
-	title     string
-	tabs      []reaOverlayTab
-	activeTab string
-	rows      []reaOverlayRow
-	hint      string
-}
-
-// parseREAOverlay extracts structured title, tabs, rows, and key hints from
-// PiG's framed ASCII overlay lines (stripping outer box-drawing borders and
-// trailing blank padding lines).
-func parseREAOverlay(rawLines []string) reaOverlayParsed {
-	var out reaOverlayParsed
-	type innerLine struct {
-		raw     string
-		plain   string
-		trimmed string
-		lineIdx int
-		colBase int
-	}
-	inner := make([]innerLine, 0, len(rawLines))
-	for i, raw := range rawLines {
-		plain := tui.StripTerminalSequences(raw)
-		t := strings.TrimSpace(plain)
-		if t == "" {
-			continue
-		}
-		// Top box border: "┌ REA ───────┐"
-		if strings.HasPrefix(t, "┌") && strings.HasSuffix(t, "┐") {
-			title := strings.TrimSpace(strings.Trim(strings.TrimSuffix(strings.TrimPrefix(t, "┌"), "┐"), "─ "))
-			if title != "" && out.title == "" {
-				out.title = title
-			}
-			continue
-		}
-		// Bottom box border: "└────────────┘"
-		if strings.HasPrefix(t, "└") && strings.HasSuffix(t, "┘") {
-			continue
-		}
-		// Strip side box borders "│...│".
-		colBase := 0
-		content := plain
-		if strings.HasPrefix(t, "│") && strings.HasSuffix(t, "│") {
-			left := strings.Index(plain, "│")
-			right := strings.LastIndex(plain, "│")
-			if right > left {
-				content = plain[left+len("│") : right]
-				colBase = left + 1
-			}
-		}
-		trimmed := strings.TrimSpace(content)
-		// Skip pure horizontal rule lines ("───────").
-		if trimmed == "" || strings.Trim(trimmed, "─━═-") == "" {
-			continue
-		}
-		inner = append(inner, innerLine{
-			raw:     raw,
-			plain:   content,
-			trimmed: trimmed,
-			lineIdx: i,
-			colBase: colBase,
-		})
-	}
-	if len(inner) == 0 {
-		return out
-	}
-
-	start := 0
-	// Detect the /rea 4-tab bar ("Investigation  Targets  Providers  About").
-	if tabs, active, ok := parseREATabBar(inner[0].raw, inner[0].plain, inner[0].lineIdx, inner[0].colBase); ok {
-		out.tabs = tabs
-		out.activeTab = active
-		start = 1
-	}
-
-	end := len(inner)
-	if end > start && isREAHintLine(inner[end-1].trimmed) {
-		out.hint = inner[end-1].trimmed
-		end--
-	}
-
-	for _, ln := range inner[start:end] {
-		selected := strings.Contains(ln.raw, "\x1b[7m") || strings.Contains(ln.raw, "\x1b[7;") || strings.Contains(ln.raw, ";7m")
-		selectable := selected || isREASelectableRow(ln.trimmed)
-		dim := strings.Contains(ln.raw, "\x1b[2m") || strings.Contains(ln.raw, "\x1b[90m")
-		out.rows = append(out.rows, reaOverlayRow{
-			text:       ln.trimmed,
-			lineIdx:    ln.lineIdx,
-			col:        ln.colBase + 1,
-			selected:   selected,
-			selectable: selectable,
-			dim:        dim,
-		})
-	}
-	return out
-}
-
-func parseREATabBar(raw, plain string, lineIdx, colBase int) ([]reaOverlayTab, string, bool) {
-	candidates := [][]string{
-		{"Investigation", "Targets", "Providers", "About"},
-		{"Inv", "Tgt", "Prov", "About"},
-	}
-	for _, names := range candidates {
-		tabs := make([]reaOverlayTab, 0, len(names))
-		searchFrom := 0
-		allFound := true
-		for _, name := range names {
-			idx := strings.Index(plain[searchFrom:], name)
-			if idx < 0 {
-				allFound = false
-				break
-			}
-			pos := searchFrom + idx
-			tabs = append(tabs, reaOverlayTab{
-				id:    strings.ToLower(name),
-				label: name,
-				row:   lineIdx,
-				col:   colBase + pos,
-			})
-			searchFrom = pos + len(name)
-		}
-		if !allFound {
-			continue
-		}
-		active := tabs[0].id
-		// Active tab is rendered with reverse video (\x1b[7;1m or \x1b[7m).
-		for _, tb := range tabs {
-			if idx := strings.Index(raw, tb.label); idx > 0 {
-				prefix := raw[max(0, idx-16):idx]
-				if strings.Contains(prefix, "\x1b[7") || strings.Contains(prefix, ";7m") {
-					active = tb.id
-					break
-				}
-			}
-		}
-		return tabs, active, true
-	}
-	return nil, "", false
-}
-
-func isREAHintLine(line string) bool {
-	return strings.Contains(line, "Esc/q close") ||
-		strings.Contains(line, "q close") ||
-		(strings.Contains(line, "Tab/") && strings.Contains(line, "·"))
-}
-
-func isREASelectableRow(trimmed string) bool {
-	if strings.HasPrefix(trimmed, "▸ ") || strings.HasPrefix(trimmed, "✓ ") ||
-		strings.HasPrefix(trimmed, "✗ ") || strings.HasPrefix(trimmed, "○ ") ||
-		strings.HasPrefix(trimmed, "? ") {
-		return true
-	}
-	// Targets list rows look like "3× /path/to/bin".
-	if idx := strings.Index(trimmed, "× "); idx > 0 && idx <= 5 {
-		allDigits := true
-		for _, r := range trimmed[:idx] {
-			if r < '0' || r > '9' {
-				allDigits = false
-				break
-			}
-		}
-		if allDigits {
-			return true
-		}
-	}
-	return false
 }
 
 // reaFooterFilter keeps human-readable extension statuses (such as "REA 7.0.0"
