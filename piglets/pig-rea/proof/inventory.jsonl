@@ -1,0 +1,11 @@
+{"id": "cmd:rea_runtime", "area": "command", "title": "/rea-runtime", "tier": "unit-proven"}
+{"id": "mcp:rea_server_registration", "area": "mcp", "title": "rea_server_registration", "tier": "runtime-proven"}
+{"id": "prompt:rea_identity", "area": "prompt", "title": "rea_identity", "tier": "runtime-proven"}
+{"id": "runtime:doctor_and_inspect_exec", "area": "runtime", "title": "doctor_and_inspect_exec", "tier": "unit-proven"}
+{"id": "runtime:payload_unpack_verify_gc", "area": "runtime", "title": "payload_unpack_verify_gc", "tier": "unit-proven"}
+{"id": "session:call_timeline_persistence", "area": "session", "title": "call_timeline_persistence", "tier": "unit-proven"}
+{"id": "skill:embedded_skills_unpack", "area": "skill", "title": "embedded_skills_unpack", "tier": "unit-proven"}
+{"id": "ui:dashboard_header", "area": "ui", "title": "dashboard_header", "tier": "unit-proven"}
+{"id": "ui:dashboard_overlay", "area": "ui", "title": "dashboard_overlay", "tier": "unit-proven"}
+{"id": "ui:dashboard_widget", "area": "ui", "title": "dashboard_widget", "tier": "unit-proven"}
+{"id": "ui:tool_cards", "area": "ui", "title": "tool_cards", "tier": "unit-proven"}

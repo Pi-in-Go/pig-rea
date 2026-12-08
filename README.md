@@ -1,20 +1,28 @@
-# pig-rea
+<h1 align="center">pig-rea</h1>
 
-The REA harness: [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) (`rea-agents` `7.0.0`, MIT License) and a pinned Node.js runtime packaged as a single fused [PiG](https://github.com/MichaelKinsy/PiG) (`v0.9.0`) Piglet.
+<p align="center">
+  REA (Reverse Engineer Anything) and a pinned Node.js runtime packaged as a fused PiG Piglet.
+</p>
 
-## What It Ships
+<p align="center">
+  <a href="https://github.com/Pi-in-Go/pig-rea/actions/workflows/ci.yml"><img src="https://github.com/Pi-in-Go/pig-rea/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Go-1.26+-00ADD8" alt="Go: 1.26+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="License: MIT"></a>
+  <br>
+  <a href="https://github.com/morluto/rea"><img src="https://img.shields.io/badge/Upstream-rea--agents%207.0.0-8A2BE2" alt="Upstream: rea-agents 7.0.0"></a>
+  <a href="https://pi-in-go.dev"><img src="https://img.shields.io/badge/PiG-pi--in--go.dev-25c99b" alt="PiG: pi-in-go.dev"></a>
+</p>
 
-- **`components/rea`** — Go extensions `rea` (unpacks the embedded `rea-agents` + pinned Node payload on first start, registers REA's MCP server, `/rea-runtime status|verify|gc`) and `rea-dashboard` (live investigation widget, `/rea` overlay, tool cards), plus REA's skills (`pigpen-reverse-engineer-anything`, `pigpen-derive-a-harness`, `pigpen-audit-app-traffic`) and payload builder (`scripts/payload.mjs`).
-- **`piglets/pig-rea`** — Open fused Piglet manifest (`piglet.yaml`) that allows overlays at launch without a rebuild.
-- **`piglets/pig-rea-sealed`** — Closed (`build.closed: true`) variant extending `pig-rea` that refuses overlays, `-e`, `mcp.json`, and installs for a fixed tool surface across machines.
+---
 
-## Build and Run
+`pig-rea` packages [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) (`rea-agents` `7.0.0`, MIT) with a pinned Node.js runtime inside a single fused [PiG](https://github.com/MichaelKinsy/PiG) binary, plus a live investigation dashboard and sealed variant.
 
-Requires PiG `v0.9.0` (`pig`), Go `1.26+`, and Node.js `24+` (if building the embedded REA payload):
+## Build and run
 
-```bash
+Requires Go 1.26+, a matching `pig` binary, and Node.js 24+ (if embedding the REA payload).
+
+```sh
 # Optional: embed the pinned rea-agents + Node payload for your host target
-# (Without this step, the binary builds and starts, reporting that it carries no REA payload.)
 node components/rea/scripts/payload.mjs
 
 # Stage the local package under the Piglet anchor
@@ -25,26 +33,30 @@ sed 's|local:\.\./\.\./components/rea|local:./packages/rea|g' \
   piglets/pig-rea/piglet.yaml > dist/staged/piglets/pig-rea/piglet.yaml
 cp -R piglets/pig-rea-sealed/. dist/staged/piglets/pig-rea-sealed/
 
-# Validate both Piglet manifests
 pig piglet validate dist/staged/piglets/pig-rea/piglet.yaml
 pig piglet validate dist/staged/piglets/pig-rea-sealed/piglet.yaml
 
-# Build fused Piglet binaries for your host platform
 pig piglet build dist/staged/piglets/pig-rea/piglet.yaml --format binary --out ./pig-rea
 pig piglet build dist/staged/piglets/pig-rea-sealed/piglet.yaml --format binary --out ./pig-rea-sealed
-
-# Run
 ./pig-rea
 ```
 
-## Development & Verification
+## What is included
 
-```bash
-go -C components/rea/extensions/rea test -count=1 -race ./...
-go -C components/rea/extensions/rea-dashboard test -count=1 -race ./...
+| Path | Role |
+| --- | --- |
+| `components/rea` | Go extensions `rea` (payload unpack, MCP registration, `/rea-runtime`) and `rea-dashboard` (`/rea` overlay, investigation widget), plus REA skills and payload builder |
+| `piglets/pig-rea` | Open fused Piglet manifest allowing overlays at launch, plus terminal/Tern frontend, `PARITY.md`, and `proof/` |
+| `piglets/pig-rea-sealed` | Closed (`build.closed: true`) variant refusing overlays, `-e`, `mcp.json`, and installs |
+
+## Test
+
+```sh
+go -C components/rea/extensions/rea test -count=1 ./...
+go -C components/rea/extensions/rea-dashboard test -count=1 ./...
+go -C piglets/pig-rea/frontend test -count=1 ./...
 ```
 
-## License & Attribution
+## Upstream and license
 
-- This repository is licensed under the [MIT License](LICENSE).
-- Upstream attribution and third-party license notices are in `components/rea/CREDITS.md` and `components/rea/licenses/` (`rea-agents-LICENSE`, `node-LICENSE`, `klauspost-compress-LICENSE`).
+Licensed under [MIT](LICENSE). Upstream notices and third-party licenses are in [`components/rea/CREDITS.md`](components/rea/CREDITS.md), [`components/rea/provenance.json`](components/rea/provenance.json), and `components/rea/licenses/`.
