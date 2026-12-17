@@ -335,6 +335,10 @@
         {
           "file": "components/rea/extensions/rea-dashboard/doctor_test.go",
           "symbol": "TestRunDoctorUsesReportDespiteExitStatus"
+        },
+        {
+          "file": "components/rea/extensions/rea-dashboard/doctor_test.go",
+          "symbol": "TestParseDoctor710AndGeneralEnv"
         }
       ]
     },

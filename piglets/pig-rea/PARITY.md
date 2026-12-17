@@ -5,9 +5,9 @@
 ## Upstream Pin
 
 - **Name:** `rea-agents`
-- **Version:** `7.0.0`
+- **Version:** `7.1.0`
 - **Repo:** https://github.com/morluto/rea
-- **Commit:** `fc6867c5145d81031fe7637a56b75e4b720f20c9`
+- **Commit:** `57fb885602b99388366fd3a55d2c0dbf3ac12ac3`
 
 ## Summary
 
@@ -44,7 +44,7 @@
 
 | ID | Name | Status | Proof Tier | Code | Proof / Rationale |
 | --- | --- | --- | --- | --- | --- |
-| `runtime:doctor_and_inspect_exec` | doctor_and_inspect_exec | `PORTED` | `unit-proven` | `components/rea/extensions/rea-dashboard/exec.go:execREA`, `components/rea/extensions/rea-dashboard/exec.go:runDoctor`, `components/rea/extensions/rea-dashboard/exec.go:runInspect`, `components/rea/extensions/rea-dashboard/doctor.go:parseDoctor` | `components/rea/extensions/rea-dashboard/exec_test.go:TestExecREARunsOneShotWithTheProcessEnvironment`; `components/rea/extensions/rea-dashboard/exec_test.go:TestExecREACapsOutputAndStopsTheProcess`; `components/rea/extensions/rea-dashboard/exec_test.go:TestRunInspectRefusesNonPaths`; `components/rea/extensions/rea-dashboard/exec_test.go:TestFormatInspect`; `components/rea/extensions/rea-dashboard/doctor_test.go:TestParseRealDoctorSample`; `components/rea/extensions/rea-dashboard/doctor_test.go:TestParseDoctorStates`; `components/rea/extensions/rea-dashboard/doctor_test.go:TestRunDoctorUsesReportDespiteExitStatus` |
+| `runtime:doctor_and_inspect_exec` | doctor_and_inspect_exec | `PORTED` | `unit-proven` | `components/rea/extensions/rea-dashboard/exec.go:execREA`, `components/rea/extensions/rea-dashboard/exec.go:runDoctor`, `components/rea/extensions/rea-dashboard/exec.go:runInspect`, `components/rea/extensions/rea-dashboard/doctor.go:parseDoctor` | `components/rea/extensions/rea-dashboard/exec_test.go:TestExecREARunsOneShotWithTheProcessEnvironment`; `components/rea/extensions/rea-dashboard/exec_test.go:TestExecREACapsOutputAndStopsTheProcess`; `components/rea/extensions/rea-dashboard/exec_test.go:TestRunInspectRefusesNonPaths`; `components/rea/extensions/rea-dashboard/exec_test.go:TestFormatInspect`; `components/rea/extensions/rea-dashboard/doctor_test.go:TestParseRealDoctorSample`; `components/rea/extensions/rea-dashboard/doctor_test.go:TestParseDoctorStates`; `components/rea/extensions/rea-dashboard/doctor_test.go:TestRunDoctorUsesReportDespiteExitStatus`; `components/rea/extensions/rea-dashboard/doctor_test.go:TestParseDoctor710AndGeneralEnv` |
 | `runtime:payload_unpack_verify_gc` | payload_unpack_verify_gc | `PORTED` | `unit-proven` | `components/rea/extensions/rea/unpack.go:ensureUnpacked`, `components/rea/extensions/rea/unpack.go:verify`, `components/rea/extensions/rea/unpack.go:gc` | `components/rea/extensions/rea/unpack_test.go:TestUnpackWritesPayloadOnceAndReusesIt`; `components/rea/extensions/rea/unpack_test.go:TestUnpackReplacesDirectoryWithoutSentinel`; `components/rea/extensions/rea/unpack_test.go:TestUnpackRejectsEntriesOutsideTheDirectory`; `components/rea/extensions/rea/unpack_test.go:TestUnpackRejectsLinks`; `components/rea/extensions/rea/unpack_test.go:TestUnpackChecksArchiveDigest`; `components/rea/extensions/rea/unpack_test.go:TestVerifyReportsChangedMissingAndExtraFiles`; `components/rea/extensions/rea/unpack_test.go:TestVerifyChecksRecordedTreeDigest`; `components/rea/extensions/rea/unpack_test.go:TestGCKeepsCurrentAndFreshStaging` |
 
 ## session
