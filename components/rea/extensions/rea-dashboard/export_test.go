@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // WithRunner builds the extension with run in place of the embedded node, so host tests need no REA payload.

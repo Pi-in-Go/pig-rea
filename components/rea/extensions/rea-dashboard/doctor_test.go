@@ -140,3 +140,44 @@ var errTest = &testError{"boom"}
 type testError struct{ s string }
 
 func (e *testError) Error() string { return e.s }
+
+func TestParseDoctor710AndGeneralEnv(t *testing.T) {
+	report, err := parseDoctor([]byte(`{
+	  "healthy": true,
+	  "environment_healthy": true,
+	  "scope_checks": [
+	    {"name":"node","ok":true,"classification":"healthy","detail":"24.22.2"}
+	  ],
+	  "informational_checks": [
+	    {"name":"skill","ok":true,"classification":"healthy","detail":"aligned"}
+	  ],
+	  "providerInspections": [
+	    {"id":"ghidra","configured":false,"available":false,"providerVersion":null,"checks":[]}
+	  ],
+	  "identity": {"cli_package_version":"7.1.0","catalog":{"counts":{"mcp_tools":285}}}
+	}`))
+	if err != nil {
+		t.Fatalf("parseDoctor(7.1.0) error = %v", err)
+	}
+	if !report.Healthy || report.REAVersion != "7.1.0" || report.Tools != 285 || report.Checks != 1 {
+		t.Fatalf("unexpected 7.1.0 doctor report = %+v", report)
+	}
+	if len(report.Providers) != 1 || report.Providers[0].State != provNotConfigured {
+		t.Fatalf("unexpected 7.1.0 providers = %+v", report.Providers)
+	}
+
+	wantGeneral := map[string]bool{
+		"REA_SWIFTC_COMPILE_TIMEOUT_MS":      false,
+		"REA_REFERENCE_SECRET_PATTERNS_JSON": false,
+	}
+	for _, ev := range generalEnv {
+		if _, ok := wantGeneral[ev.Name]; ok {
+			wantGeneral[ev.Name] = true
+		}
+	}
+	for name, seen := range wantGeneral {
+		if !seen {
+			t.Errorf("generalEnv missing %s", name)
+		}
+	}
+}

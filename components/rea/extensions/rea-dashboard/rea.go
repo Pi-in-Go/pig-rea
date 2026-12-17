@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // serverName is the MCP server the runtime member registers.

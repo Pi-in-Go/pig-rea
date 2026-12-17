@@ -311,5 +311,7 @@ var providerEnv = map[string][]envVar{
 var generalEnv = []envVar{
 	{"REA_ANALYSIS_PROVIDER", "provider selector, default auto"},
 	{"REA_ILSPY_CMD_PATH", "ilspycmd for .NET decompilation"},
+	{"REA_SWIFTC_COMPILE_TIMEOUT_MS", "Swift compiler timeout"},
+	{"REA_REFERENCE_SECRET_PATTERNS_JSON", "reference secret patterns JSON"},
 	{"REA_LOG_LEVEL", "log level"},
 }

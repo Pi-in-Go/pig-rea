@@ -3,7 +3,7 @@ package readashboard_test
 import (
 	"testing"
 
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 )
 
 // PushState sends a state_update notification with the members of state, as the host does when its state changes.

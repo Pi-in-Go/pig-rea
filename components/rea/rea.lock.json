@@ -2,13 +2,13 @@
   "$comment": "Pins for the REA payload. scripts/payload.mjs builds a target's payload from exactly these; no script moves them: a new release is a hand edit of this file, then npm run test:rea. The Node archive sha256 values were checked against the GPG-signed SHASUMS256.txt of that release with the keyring named in node.releaseKeys when they were pinned; nothing re-checks that signature at build time, the sha256 pins are what the build verifies. rea.toolTimeoutSec is the tool_timeout_sec that `rea setup --client codex` writes; tests/faithful.test.mjs fails when REA writes another value.",
   "rea": {
     "package": "rea-agents",
-    "version": "7.0.0",
-    "tag": "rea-agents-7.0.0",
-    "commit": "fc6867c5145d81031fe7637a56b75e4b720f20c9",
+    "version": "7.1.0",
+    "tag": "rea-agents-7.1.0",
+    "commit": "57fb885602b99388366fd3a55d2c0dbf3ac12ac3",
     "repository": "https://github.com/morluto/rea",
-    "integrity": "sha512-aIQx6EVG94lYF0B6CR9LZY0Su+rfhekljIgEdCrAvB/YwIeL9heJYgDDXvKn/2XIbuggNLAs512JmWmAodGMng==",
-    "lockfile": "locks/rea-agents-7.0.0.package-lock.json",
-    "lockfileSha256": "5925d51d8d6448e92f8691174e1c59b977d11789fce867de2037c02fa24f2fc5",
+    "integrity": "sha512-hUVnKHWF5V2E6S8qFzNsCb80Zy4agVynuv1+4ZzHV0Wt8vVZx2M3OESjrOKORLi5fPYysCnWhAoz4mh+obBkFg==",
+    "lockfile": "locks/rea-agents-7.1.0.package-lock.json",
+    "lockfileSha256": "f2e3d78eb96b2a0e308ecde8a8c5e4feddc224bcb68c053436b071c475d89150",
     "toolTimeoutSec": 450
   },
   "node": {
