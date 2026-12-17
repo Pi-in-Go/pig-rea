@@ -5,7 +5,6 @@ name: pig-rea
 description: "The REA harness: Reverse Engineer Anything as one executable with REA's MCP tools, skill and dashboard, on a pinned Node."
 release:
   version: 0.1.0
-  changelog: ./CHANGELOG.md
 build:
   targets: [linux/amd64, linux/arm64, darwin/arm64, darwin/amd64, windows/amd64]
   extensionRealization: fused
@@ -48,7 +47,3 @@ slots:
 
 settings:
   quietStartup: header
-  startupNoticeStyle: framed
-  startupChangelogMode: summary
-  autocompleteStyle: modern
-  autocompleteMaxVisible: 10
