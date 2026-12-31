@@ -15,12 +15,12 @@
   "author": "Michael Kinsy",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MichaelKinsy/pigpen.git",
+    "url": "git+https://github.com/Pi-in-Go/pig-rea.git",
     "directory": "components/rea"
   },
-  "homepage": "https://github.com/MichaelKinsy/pigpen/tree/main/components/rea#readme",
+  "homepage": "https://github.com/Pi-in-Go/pig-rea/tree/main/components/rea#readme",
   "bugs": {
-    "url": "https://github.com/MichaelKinsy/pigpen/issues"
+    "url": "https://github.com/Pi-in-Go/pig-rea/issues"
   },
   "publishConfig": {
     "access": "public"

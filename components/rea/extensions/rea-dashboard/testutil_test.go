@@ -2,7 +2,7 @@ package readashboard
 
 import (
 	"context"
-	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
+	sdk "github.com/Pi-in-Go/PiG/extensions/sdk"
 	"os"
 	"regexp"
 	"strings"
