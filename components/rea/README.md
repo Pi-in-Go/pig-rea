@@ -8,7 +8,7 @@ members of the [`pig-rea`](../../piglets/pig-rea/README.md) harness:
   `rea setup --client pi` does: `{"type":"stdio","command":<node>,"args":[<rea.mjs>,"mcp"]}`, with the embedded Node in
   front of `rea.mjs` instead of the `node` on PATH. No environment, exposure or description is set. The one addition is the
   tool deadline: Pi's config has no such field, and PiG's default (60 s) cancels REA's longer analyses, so the payload
-  records the `tool_timeout_sec` REA's own `rea setup` writes for clients that have one (450 s for 7.0.0, from
+  records the `tool_timeout_sec` REA's own `rea setup` writes for clients that have one (450 s for 7.2.0, from
   `rea setup --client codex` at payload build) and the member registers with it. `/rea-runtime status`,
   `/rea-runtime verify` (every unpacked file against the embedded archive) and `/rea-runtime gc` (old versions).
 - **`rea-dashboard`** is the UI; see [its README](extensions/rea-dashboard/README.md). It only observes: it never sets REA's
@@ -81,7 +81,7 @@ not the repository's.
   sealed Binary refuses `mcp.json`, settings extensions, `-e` and `--piglet` and still connects REA; and a project with
   config that needs a trust decision (for example `.pig/mcp.json`) does not make PiG's pre-trust pass run the user's
   extensions, in the open or the sealed Binary (PiG 0.7.0 did, `coding/cli/cli_runtime_build.go:281`; fixed by
-  MichaelKinsy/PiG#453, which the pinned PiG commit has).
+  Pi-in-Go/PiG#453, which the pinned PiG commit has).
 - `go test ./...` in `extensions/rea`: unpack, reuse, a racing unpack, unsafe archive entries, digests, `verify` and `gc`,
   plus the real payload when this checkout has one.
 

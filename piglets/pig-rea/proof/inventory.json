@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "upstream": {
     "name": "rea-agents",
-    "version": "7.1.0",
+    "version": "7.2.0",
     "repoUrl": "https://github.com/morluto/rea",
-    "commit": "57fb885602b99388366fd3a55d2c0dbf3ac12ac3",
+    "commit": "b945c9c83362fc49e12082378d09f77b2a386544",
     "extractedAt": "2026-12-13",
     "extractor": "pig-rea-piglet-audit"
   },

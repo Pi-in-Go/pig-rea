@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	fe "github.com/MichaelKinsy/PiG/extensions/sdk/frontend"
 	"github.com/MichaelKinsy/pigpen/piglets/pig-tern/frontend/terntest"
-	"github.com/stencil-hq/tern-sdk/go/tern"
+	fe "github.com/Pi-in-Go/PiG/extensions/sdk/frontend"
+	"github.com/stencil-hq/tern/sdk/go/tern"
 )
 
 func mustMarshalREA(t *testing.T, v any) string {

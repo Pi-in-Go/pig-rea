@@ -1,10 +1,10 @@
 # pig-rea Parity & Core Adoption Gaps
 
 ## Upstream Interactive Reference
-- **Upstream:** REA (`https://github.com/morluto/rea`, npm package `rea-agents` `7.1.0`, commit `57fb885602b99388366fd3a55d2c0dbf3ac12ac3`; recorded in `components/rea/CREDITS.md`, `components/rea/rea.lock.json`, and `piglets/pig-rea/PARITY.md`).
+- **Upstream:** REA (`https://github.com/morluto/rea`, npm package `rea-agents` `7.2.0`, commit `b945c9c83362fc49e12082378d09f77b2a386544`; recorded in `components/rea/CREDITS.md`, `components/rea/rea.lock.json`, and `piglets/pig-rea/PARITY.md`).
 - **Interactive UI:** REA (`~/rea/scripts/rea.mjs`) is an MCP server (`--mcp` / `mcp`) and one-shot CLI (Incur command runner), not an interactive terminal chat harness. No standalone upstream interactive TUI exists. Therefore the interactive reference is **plain PiG** (`~/.local/bin/pig-0.9.0`).
 - **Variants covered:** `pig-rea` (open) and `pig-rea-sealed` (`build.closed: true`, extends `pig-rea`).
-- **Embedded REA payload:** `rea.lock.json` + `locks/rea-agents-7.1.0.package-lock.json` + `skills/pigpen-reverse-engineer-anything` + `rea-dashboard` (`doctor.go`) are refreshed to `rea-agents` `7.1.0` (`285` MCP tools, `6` prompts per `recordedCatalogDigests.js`). Held `#1`–`#3` / `#206` frontend overlay work (`piglets/pig-rea/frontend/`) remains untouched. Note: the visual parity captures below (`274` MCP tools) were recorded against the prior `7.0.0` fused payload before the `7.1.0` lockfile/metadata refresh; re-fusing `payload.mjs` + `pig piglet build` will update the runtime binary once `#1`–`#3` / `#206` unblocks.
+- **Embedded REA payload:** `rea.lock.json` + `locks/rea-agents-7.2.0.package-lock.json` + `skills/pigpen-reverse-engineer-anything` + `rea-dashboard` (`doctor.go`) are refreshed to `rea-agents` `7.2.0` (`285` MCP tools, `6` prompts per `recordedCatalogDigests.js`). Held `#1`–`#3` / `#206` frontend overlay work (`piglets/pig-rea/frontend/`) remains untouched. Note: the visual parity captures below (`274` MCP tools) were recorded against the prior `7.0.0` fused payload before the `7.2.0` lockfile/metadata refresh; re-fusing `payload.mjs` + `pig piglet build` will update the runtime binary once `#1`–`#3` / `#206` unblocks.
 
 ## Surface Comparison (`pig-rea` & `pig-rea-sealed` vs plain PiG)
 

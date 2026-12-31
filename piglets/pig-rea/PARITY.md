@@ -5,9 +5,9 @@
 ## Upstream Pin
 
 - **Name:** `rea-agents`
-- **Version:** `7.1.0`
+- **Version:** `7.2.0`
 - **Repo:** https://github.com/morluto/rea
-- **Commit:** `57fb885602b99388366fd3a55d2c0dbf3ac12ac3`
+- **Commit:** `b945c9c83362fc49e12082378d09f77b2a386544`
 
 ## Summary
 

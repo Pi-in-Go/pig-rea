@@ -9,13 +9,13 @@
   <img src="https://img.shields.io/badge/Go-1.26+-00ADD8" alt="Go: 1.26+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="License: MIT"></a>
   <br>
-  <a href="https://github.com/morluto/rea"><img src="https://img.shields.io/badge/Upstream-rea--agents%207.0.0-8A2BE2" alt="Upstream: rea-agents 7.0.0"></a>
+  <a href="https://github.com/morluto/rea"><img src="https://img.shields.io/badge/Upstream-rea--agents%207.2.0-8A2BE2" alt="Upstream: rea-agents 7.2.0"></a>
   <a href="https://pi-in-go.dev"><img src="https://img.shields.io/badge/PiG-pi--in--go.dev-25c99b" alt="PiG: pi-in-go.dev"></a>
 </p>
 
 ---
 
-`pig-rea` packages [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) (`rea-agents` `7.0.0`, MIT) with a pinned Node.js runtime inside a single fused [PiG](https://github.com/MichaelKinsy/PiG) binary, plus a live investigation dashboard and sealed variant.
+`pig-rea` packages [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) (`rea-agents` `7.2.0`, MIT) with a pinned Node.js runtime inside a single fused [PiG](https://github.com/Pi-in-Go/PiG) binary, plus a live investigation dashboard and sealed variant.
 
 ## Build and run
 

@@ -3,8 +3,8 @@
 The `rea` and `rea-dashboard` members are original work by Michael Kinsy (MIT, see [LICENSE](LICENSE)). They contain no
 copied source. A Piglet Binary built with this Package embeds, unmodified, and redistributes:
 
-- **REA (Reverse Engineer Anything)**, the npm package `rea-agents` **7.1.0** (tag `rea-agents-7.1.0`, commit
-  `57fb885602b99388366fd3a55d2c0dbf3ac12ac3`), © morluto, **MIT** ([licenses/rea-agents-LICENSE](licenses/rea-agents-LICENSE)).
+- **REA (Reverse Engineer Anything)**, the npm package `rea-agents` **7.2.0** (tag `rea-agents-7.2.0`, commit
+  `b945c9c83362fc49e12082378d09f77b2a386544`), © morluto, **MIT** ([licenses/rea-agents-LICENSE](licenses/rea-agents-LICENSE)).
   <https://github.com/morluto/rea>. The payload carries the published tarball as is, including REA's own `LICENSE`,
   `THIRD_PARTY_NOTICES.md`, `DISCLAIMER.md` and `licenses/`, and the production dependencies its tagged
   `package-lock.json` ([locks/](locks/)) resolves, each with the license files its npm package ships.
