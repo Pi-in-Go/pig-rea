@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Pi-in-Go/pig-rea/main/assets/card.webp" alt="pig-rea — PiG Piglet" width="100%">
+</p>
+
 # pig-rea: the REA harness
 
 [REA (Reverse Engineer Anything)](https://github.com/morluto/rea) as one executable. "See a feature you like. Understand how it

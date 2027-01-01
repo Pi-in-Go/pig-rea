@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Pi-in-Go/pig-rea/main/assets/card.webp" alt="pig-rea — PiG Piglet" width="100%">
+</p>
+
 # pig-rea-sealed: the REA harness, closed
 
 [`pig-rea`](../pig-rea/README.md) in a closed Binary (`build.closed: true`): the same REA members, skills and dashboard, and

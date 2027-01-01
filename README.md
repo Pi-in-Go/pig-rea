@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Pi-in-Go/pig-rea/main/assets/card.webp" alt="pig-rea — PiG Piglet" width="100%">
+</p>
+
 <h1 align="center">pig-rea</h1>
 
 <p align="center">
